@@ -13,4 +13,5 @@
 ## À faire
 - Boutiques à adresse non confirmée : Ludifolie, Magic Franco, Comptoir des Écoliers ; Amazon (invitations) ; E.Leclerc (fiches en 404)
 ## À savoir
-- Dépôt privé : quota de 2 000 min GitHub Actions par mois, donc 5 min entre passages seulement du 22 au 24 décembre, puis une fois par heure
+- Passages programmés de GitHub : aucun déclenché en 1 h 30 le 22/12. `boucle.sh` tourne environ 5 h 20 puis se relance seul, jusqu'au 31/01/2027, seulement si le dépôt est public
+- Rythme : toutes les 5 min (15 min la nuit) ; petites boutiques toutes les 14 min au plus, pause de 20 min après un HTTP 429

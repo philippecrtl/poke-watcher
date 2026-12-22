@@ -61,7 +61,7 @@ def http(url, timeout=10, vide_ok=False):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             corps = r.read(12_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
     except urllib.error.HTTPError as e:
-        if e.code in (401, 403, 429, 503): raise Bloque(f"HTTP {e.code}")
+        if e.code in (401, 403, 429, 503): raise Bloque(f"HTTP {e.code}", 1200 if e.code == 429 else 3600)
         raise
     if not corps.strip() and not vide_ok: raise Bloque("page vide renvoyée au robot")
     if len(corps) < 30000 and re.search(r"captcha|datadome|incapsula|cf-challenge|just a moment|access denied", corps, re.I):
@@ -260,7 +260,7 @@ def visiter(b, mem):
     """Renvoie (statut, détail, offres)."""
     if mem.get("reprise", 0) > time.time():
         return "bloquée", mem.get("detail", "") + " (en pause)", []
-    if b.get("groupe") == "D" and time.time() - mem.get("visite", 0) < 540: return None
+    if b.get("groupe") == "D" and time.time() - mem.get("visite", 0) < 840: return None
     mem["visite"] = time.time()
     cl, offres, notes = Client(mem), [], []
     try:
@@ -293,8 +293,8 @@ def visiter(b, mem):
                 except TimeoutError as e:
                     notes.append(str(e) or "délai dépassé"); break
     except Bloque as e:
-        mem["reprise"], mem["detail"] = time.time() + 3600, str(e)
-        return "bloquée", str(e), offres
+        mem["reprise"], mem["detail"] = time.time() + (e.args[1] if len(e.args) > 1 else 3600), str(e.args[0])
+        return "bloquée", str(e.args[0]), offres
     except Exception as e:
         return "erreur", f"{type(e).__name__}: {e}"[:120], offres
     note = " ; ".join(dict.fromkeys(notes))
@@ -507,8 +507,8 @@ def rumeurs(etat, src, maintenant):
         if mem.get("reprise", 0) > time.time(): return "bloquée", mem.get("detail", "")
         racine = ET.fromstring(Client(mem).get(src["url"]).strip().encode())
     except Exception as e:
-        if isinstance(e, Bloque): mem.update(reprise=time.time() + 3600, detail=str(e))
-        return ("bloquée" if isinstance(e, Bloque) else "interdite" if isinstance(e, Interdit) else "erreur"), str(e)[:100]
+        if isinstance(e, Bloque): mem.update(reprise=time.time() + 1200, detail=str(e.args[0]))
+        return ("bloquée" if isinstance(e, Bloque) else "interdite" if isinstance(e, Interdit) else "erreur"), str(e.args[0] if e.args else e)[:100]
     vus, premier = mem.setdefault("vus", []), "vus" not in mem or not mem["vus"]
     for it in racine.iter("item"):
         lien, titre = (it.findtext("link") or "").strip(), it.findtext("title") or ""
@@ -561,7 +561,7 @@ def main(dossier):
     if etat.get("top_v") != CFG.get("top_v"): etat["top_v"], etat["top_demande"], etat["offres"] = CFG.get("top_v"), True, {}
     if etat.get("top_demande"):                  # classement demandé : on relit toutes les boutiques
         for m in mems.values(): m["visite"] = 0
-    with cf.ThreadPoolExecutor(50) as ex:
+    with cf.ThreadPoolExecutor(15) as ex:
         taches = {ex.submit(visiter, b, mems.setdefault(b["nom"], {})): b for b in CFG["boutiques"]}
         for t in cf.as_completed(taches):
             b = taches[t]
