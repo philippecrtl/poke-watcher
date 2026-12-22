@@ -127,4 +127,12 @@ class T(unittest.TestCase):
         for t in ("Pokemon 30th Celebration Top Trainer Box Deutsch", "Pokemon 30th Celebration Elite Trainer Box [ITA]", "Pokémon ETB 30 ans 🇩🇪"): self.assertIsNone(c(t), t)
         self.assertEqual(c("Booster Pokémon Flamme Blanche 🇫🇷"), "Booster")
 
+    def test_tout(self):
+        o = [{"titre": f"Pokémon ETB 30 ans {i}", "prix": 50 + i, "url": f"https://t/{i}", "stock": True, "dispo": "", "vendeur": None} for i in range(30)]
+        etat = {}; poke.FILE.clear(); poke.traiter(etat, B, o, "12:00")
+        with mock.patch.object(poke, "envoyer", return_value=True) as e: poke.envoyer_tout(etat)
+        x = [a[0][0] for a in e.call_args_list]
+        self.assertEqual(len(x), 2); self.assertIn("(30)", x[0]); self.assertLess(x[0].index("https://t/0\""), x[0].index("https://t/9\"")); self.assertIn("30. ", x[1])
+        self.assertIsNone(poke.classer("Display de 8 Mini Tins Pokémon Foudre Noire"))
+
 if __name__ == "__main__": unittest.main()

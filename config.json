@@ -868,24 +868,11 @@
    "pays": "NL"
   },
   {
-   "nom": "Takara Toys",
-   "groupe": "D",
-   "auto": "https://takaratoys.de",
-   "pays": "DE",
-   "livre_fr": true
-  },
-  {
    "nom": "Bodinos",
    "groupe": "D",
    "auto": "https://bodinos.com",
    "pays": "DE",
    "livre_fr": true
-  },
-  {
-   "nom": "Fantasia Cards",
-   "groupe": "D",
-   "auto": "https://fantasiacards.de",
-   "pays": "DE"
   },
   {
    "nom": "TCG Market",

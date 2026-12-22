@@ -31,6 +31,7 @@ def classer(titre):
     """Renvoie la règle du produit, ou None s'il ne nous intéresse pas."""
     t = norm(titre)
     if re.search(r"🇨🇳|🇯🇵|🇰🇷|🇩🇪|🇮🇹|🇪🇸|\b\d{3} ?/ ?\d{3}\b|[\[(](?:DE|GER|IT|ITA|ES|ESP|SPA|NL|PT|JP|JPN|KR|KOR|CN|CHN)[\])]", titre): return None      # autres langues, cartes à l'unité
+    if a_mot(t, "display") and re.search(r"\bmini (tin|boite)s?\b", t): return None      # lots de Mini Tins
     if "pokemon" not in t or any(a_mot(t, m) for m in CFG["exclure"]):
         return None
     trente = re.search(r"\b30 ?(ans|e|eme|th|o|anniversary|aniversario|anniversario)\b", t) is not None
@@ -364,8 +365,9 @@ def commandes(etat):
         if not moi:
             if not envoyer(f"Ton identifiant : <code>{chat}</code>\nAjoute-le dans les secrets GitHub sous le nom TELEGRAM_CHAT_ID.", chat=chat): return
         elif chat != moi: continue
-        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /top /status /produits /seuil /pause /reprendre /test")
+        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /top /tout /status /produits /seuil /pause /reprendre /test")
         elif c == "/top": etat["top_demande"] = True
+        elif c in ("/tout", "/trouvailles"): etat["tout_demande"] = True
         elif c == "/pause": etat["pause"] = True; envoyer("⏸ Alertes en pause. /reprendre pour relancer.")
         elif c == "/reprendre": etat["pause"] = False; envoyer("▶️ Alertes relancées.")
         elif c == "/status":
@@ -457,8 +459,21 @@ def vider_file(etat):
     FILE.clear()
 
 
+def en_cours(etat):
+    return [(u, s) for u, s in etat.get("offres", {}).items() if s.get("bon") and time.time() - s.get("t", 0) < 3600]
+
+
+def envoyer_tout(etat):
+    """Toutes les offres sous les seuils, une ligne chacune, de la plus à la moins intéressante."""
+    l = [f"{i}. <a href=\"{html.escape(u)}\">{html.escape(s['type'])}</a> · <b>{s['prix']:.2f} €</b> ({s['ecart'].replace(' / retail', '')}) · {html.escape(s['boutique'])}{s['infos']}"
+         for i, (u, s) in enumerate(sorted(en_cours(etat), key=lambda x: -x[1]["score"]), 1)]
+    if not l: envoyer("Rien sous tes seuils en ce moment.")
+    for i in range(0, len(l), 25):
+        envoyer((f"📋 <b>Toutes les offres sous tes seuils ({len(l)})</b>\nÉcart par rapport au retail, meilleures en haut\n\n" if i == 0 else "") + "\n".join(l[i:i + 25]))
+
+
 def envoyer_top(etat):
-    actuelles = [(u, s) for u, s in etat.get("offres", {}).items() if s.get("bon") and time.time() - s.get("t", 0) < 3600]
+    actuelles = en_cours(etat)
     if classement(actuelles, "🏆 <b>Les meilleures offres du moment</b>"):
         for _, s in actuelles: s["dispo"], s["alerte"] = True, time.time()
 
@@ -562,7 +577,7 @@ def main(dossier):
     commandes(etat)
     lire_taux()
     noms = {b["nom"] for b in CFG["boutiques"]}
-    etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if not any(a_mot(norm(u.rstrip("/").rsplit("/", 1)[-1] + " " + o.get("titre", "")), m) for m in CFG["exclure"])}
+    etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if o.get("boutique") in noms and not re.search(r"display.*mini.?tin", norm(o.get("titre", ""))) and not any(a_mot(norm(u.rstrip("/").rsplit("/", 1)[-1] + " " + o.get("titre", "")), m) for m in CFG["exclure"])}
     etat["sante"] = {n: s for n, s in etat.get("sante", {}).items() if n in noms}
     # Les rumeurs d'abord : c'est la source la plus rapide.
     flux = {s["nom"]: rumeurs(etat, s, dt.datetime.now(PARIS).strftime("%H:%M")) for s in CFG["rumeurs"]}
@@ -586,6 +601,7 @@ def main(dossier):
             sante(etat, b["nom"], statut, detail, maintenant)
             print(f"{b['nom']:16} {statut:10} {len(offres)} offre(s) {detail}")
     etat["passage"] = dt.datetime.now(PARIS).strftime("%d/%m/%Y %H:%M")
+    if etat.pop("tout_demande", None): envoyer_tout(etat)
     if etat.pop("top_demande", None): FILE.clear(); envoyer_top(etat)
     else: vider_file(etat)
     limite = (dt.datetime.now(PARIS) - dt.timedelta(days=3)).strftime("%m%d")
