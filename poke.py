@@ -240,14 +240,21 @@ def visiter(b, mem):
 
 
 # ---------- Telegram ----------
+DIAG = []
+
+
 def tg(methode, **p):
     jeton = os.environ.get("TELEGRAM_TOKEN", "").strip()
     if not jeton: return None
     req = urllib.request.Request(f"https://api.telegram.org/bot{jeton}/{methode}", json.dumps(p).encode(),
                                  {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r: return json.load(r).get("result")
+        with urllib.request.urlopen(req, timeout=15) as r: res = json.load(r).get("result")
+        DIAG.append(f"{methode} : ok" + (f", {len(res)} message(s) reçu(s)" if isinstance(res, list) else ""))
+        return res
     except Exception as e:                     # ne jamais afficher l'URL : elle contient le jeton
+        raison = {401: "jeton refusé par Telegram", 404: "jeton mal formé ou incomplet", 409: "bot déjà utilisé par un autre programme"}.get(getattr(e, "code", 0), "")
+        DIAG.append(f"{methode} : échec {getattr(e, 'code', type(e).__name__)} {raison}")
         print(f"Telegram {methode} : échec ({type(e).__name__} {getattr(e, 'code', '')})")
         return None
 
@@ -366,6 +373,7 @@ def rumeurs(etat, src, maintenant):
 def rapport(etat, flux):
     l = [f"# Rapport\n\nDernier passage : {etat['passage']} (heure de Paris)",
          f"\nTelegram : jeton {'présent' if os.environ.get('TELEGRAM_TOKEN') else 'ABSENT'}, identifiant {'présent' if os.environ.get('TELEGRAM_CHAT_ID') else 'ABSENT'}",
+         "\n" + "\n".join(f"- {d}" for d in DIAG) + ("" if re.fullmatch(r"\d{6,12}:[\w-]{30,}", os.environ.get("TELEGRAM_TOKEN", "").strip()) else "\n- le jeton n'a pas la forme attendue (chiffres:lettres)"),
          "\n| Boutique | État | Détail | Dernier succès |\n|---|---|---|---|"]
     l += [f"| {n} | {ICONES.get(s['statut'], '')} {s['statut']} | {s['detail'].replace('|', '/')} | {s.get('dernier_ok', '-')} |" for n, s in etat["sante"].items()]
     l += ["\n## Rumeurs\n"] + [f"- {n} : {ICONES.get(s, '')} {s} {d}" for n, (s, d) in flux.items()]
@@ -379,6 +387,8 @@ def main(dossier):
     fichier = os.path.join(dossier, "etat.json")
     try: etat = json.load(open(fichier))
     except (OSError, ValueError): etat = {}
+    bot = tg("getMe")
+    if bot: DIAG.append(f"bot relié : @{bot.get('username')}")
     commandes(etat)
     mems = etat.setdefault("mem", {})
     with cf.ThreadPoolExecutor(20) as ex:
