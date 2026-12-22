@@ -46,7 +46,7 @@ def prix(v):
     return float(m.group().replace(",", ".")) if m else None
 
 
-def http(url, timeout=10):
+def http(url, timeout=10, vide_ok=False):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -54,7 +54,8 @@ def http(url, timeout=10):
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 429, 503): raise Bloque(f"HTTP {e.code}")
         raise
-    if len(corps) < 30000 and re.search(r"captcha|datadome|cf-challenge|just a moment|access denied", corps, re.I):
+    if not corps.strip() and not vide_ok: raise Bloque("page vide renvoyée au robot")
+    if len(corps) < 30000 and re.search(r"captcha|datadome|incapsula|cf-challenge|just a moment|access denied", corps, re.I):
         raise Bloque("page anti-robot")
     return corps
 
@@ -69,7 +70,7 @@ class Client:
         if base not in self.rp:
             c = self.mem.setdefault("robots", {}).get(base)
             if not c or time.time() - c["t"] > 86400:
-                try: txt = http(base + "/robots.txt")
+                try: txt = http(base + "/robots.txt", vide_ok=True)
                 except urllib.error.HTTPError as e:
                     if e.code >= 500: raise
                     txt = ""
@@ -142,7 +143,7 @@ def lire_fiche(page, url):
 
 def liens(page, base):
     hote = urllib.parse.urlsplit(base).netloc
-    for href, texte in re.findall(r"""<a\b[^>]*?href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", page, re.S | re.I):
+    for href, texte in re.findall(r"""<a\b[^>]*?\bhref=["']?([^"'#\s>]+)[^>]*>(.*?)</a>""", page, re.S | re.I):
         u = urllib.parse.urljoin(base, html.unescape(href)).split("#")[0]
         if urllib.parse.urlsplit(u).netloc == hote:
             yield u, re.sub(r"<[^>]+>", " ", texte)
@@ -150,7 +151,7 @@ def liens(page, base):
 
 def decouvrir(cl, b, mem):
     """Une fois par heure : cherche de nouvelles fiches dans les pages Pokémon de la boutique."""
-    if time.time() - mem.get("decouverte", 0) < 3600: return
+    if time.time() - mem.get("decouverte", 0) < (600 if b.get("listes") else 3600): return
     listes = list(b.get("listes", []))
     if b.get("accueil"):
         if not mem.get("listes"):
@@ -163,9 +164,10 @@ def decouvrir(cl, b, mem):
     for liste in listes[:3]:
         try: page = cl.get(liste)
         except (Interdit, urllib.error.HTTPError): continue
+        mem["catalogue"] = time.time()
         for u, t in liens(page, liste):
             chemin = urllib.parse.unquote(urllib.parse.urlsplit(u).path)
-            if u not in trouvees and u not in listes and (classer(t) or classer("pokemon " + chemin if "pokemon" in norm(liste) else chemin)):
+            if b.get("filtre", "") in u and u not in trouvees and u not in listes and u not in b.get("fiches", []) and (classer(t) or classer("pokemon " + chemin if "pokemon" in norm(liste) else chemin)):
                 trouvees.append(u)
     mem["fiches"] = trouvees[-25:]
     mem["decouverte"] = time.time()
@@ -173,7 +175,7 @@ def decouvrir(cl, b, mem):
 
 def api_woo(cl, base):
     offres = []
-    for q in ("pokemon 30", "pokemon dresseur"):
+    for q in ("pokemon", "anniversaire"):
         url = f"{base}/?rest_route=/wc/store/v1/products&per_page=60&search={urllib.parse.quote(q)}"
         for p in json.loads(cl.get(url)):
             px = p.get("prices") or {}
@@ -212,7 +214,13 @@ def visiter(b, mem):
             fiches = (fiches[debut:] + fiches[:debut])[:MAX_FICHES]
             mem["tour"] = debut + len(fiches)
             for u in fiches:
-                try: offres.append(lire_fiche(cl.get(u), u))
+                try:
+                    page = cl.get(u)
+                    o = lire_fiche(page, u)
+                    if o["stock"] is None and o["prix"] and b.get("bouton"):
+                        num = re.search(r"/(\d+)-", u)
+                        o["stock"] = bool(num and re.search(b["bouton"].replace("ID", num.group(1)), page))
+                    offres.append(o)
                 except Interdit: notes.append("fiche interdite par robots.txt")
                 except urllib.error.HTTPError as e: notes.append(f"fiche HTTP {e.code}")
                 except TimeoutError as e:
@@ -225,6 +233,8 @@ def visiter(b, mem):
     note = " ; ".join(dict.fromkeys(notes))
     lues = [o for o in offres if o["stock"] is not None and o["prix"] is not None]
     if lues: return "ok", note, offres
+    if not offres and not notes and time.time() - mem.get("catalogue", 0) < 7200:
+        return "ok", "catalogue lu, aucun produit recherché en ce moment", offres
     if offres: return "illisible", note or "stock ou prix absent de la page", offres
     return ("interdite" if "robots" in note else "vide"), note or "aucune fiche trouvée", offres
 
@@ -304,6 +314,7 @@ def traiter(etat, b, offres, maintenant):
         ecart = (o["prix"] / p["retail"] - 1) * 100
         nature = {"preorder": "📦 PRÉCOMMANDE (vérifie la date)", "presale": "📦 PRÉCOMMANDE (vérifie la date)",
                   "instoreonly": "🏬 EN MAGASIN SEULEMENT"}.get(o["dispo"], "🚨 CONFIRMÉ EN STOCK")
+        if b.get("comparateur"): nature, ligne = "🟡 SIGNALÉ PAR UN COMPARATEUR (à vérifier)", "Vendeur : voir la fiche"
         texte = (f"<b>{nature}</b>\n<b>{html.escape(p['type'])}</b> · {o['prix']:.2f} € ({ecart:+.0f} % / retail)\n"
                  f"{html.escape(o['titre'][:150])}\nBoutique : {html.escape(b['nom'])}\n{html.escape(ligne)}\n"
                  f"Livraison ou retrait : à vérifier sur la fiche\nVu à {maintenant}")
@@ -341,8 +352,13 @@ def rumeurs(etat, src, maintenant):
         t = norm(titre)
         try: age = time.time() - email.utils.parsedate_to_datetime(it.findtext("pubDate")).timestamp()
         except (TypeError, ValueError): age = 1e9
-        if premier or etat.get("pause") or age > 86400 or "pokemon" not in t or not re.search(MOTS, t): continue
-        envoyer(f"🟡 <b>RUMEUR, non vérifiée</b>\n{html.escape(titre)}\nSource : {html.escape(src['nom'])} · vu à {maintenant}", lien)
+        march = next((e for e in it if e.tag.endswith("}merchant")), None)
+        px, chez = (prix(march.get("price")), march.get("name")) if march is not None else (None, None)
+        p = classer(titre if "pokemon" in t else "Pokémon " + titre)
+        utile = (p and (px is None or px <= seuil(etat, p))) if src.get("deals") else ("pokemon" in t and re.search(MOTS, t))
+        if premier and not src.get("deals") or etat.get("pause") or age > 86400 or not utile: continue
+        envoyer(f"🟡 <b>{'BON PLAN SIGNALÉ' if src.get('deals') else 'RUMEUR'}, non vérifié</b>\n{html.escape(titre)}\n"
+                + (f"{px:.2f} € chez {html.escape(chez or '?')}\n" if px else "") + f"Source : {html.escape(src['nom'])} · vu à {maintenant}", lien)
     mem["vus"] = vus[-200:]
     return "ok", ""
 

@@ -59,8 +59,16 @@ class T(unittest.TestCase):
         pages = {"https://x/robots.txt": "", "https://x/": '<a href="/pokemon">Pokémon</a>',
                  "https://x/pokemon": '<a href="/p/1-etb-30-ans.html"><b>Pokémon 30 ans ETB</b></a><a href="/p/2">Autre</a>',
                  "https://x/p/1-etb-30-ans.html": LD % ("InStock", "x")}
-        with mock.patch.object(poke, "http", side_effect=lambda u, timeout=0: pages[u]), mock.patch.object(poke, "PAUSE", 0):
+        with mock.patch.object(poke, "http", side_effect=lambda u, timeout=0, vide_ok=False: pages[u]), mock.patch.object(poke, "PAUSE", 0):
             s, d, o = poke.visiter({"nom": "X", "accueil": "https://x/"}, {})
         self.assertEqual((s, len(o)), ("ok", 1))
+
+    def test_dealabs(self):
+        x = ('<rss xmlns:pepper="http://p"><channel><item><pepper:merchant name="Fnac" price="35,99€"/><title>Bundle Pokémon 30e anniversaire</title><link>https://d/1</link><pubDate>%s</pubDate></item>'
+             '<item><pepper:merchant name="X" price="80€"/><title>Bundle Pokémon 30e anniversaire</title><link>https://d/2</link><pubDate>%s</pubDate></item></channel></rss>') % ((poke.email.utils.formatdate(),) * 2)
+        etat, src = {}, {"nom": "Dealabs", "url": "https://d/rss", "deals": True}
+        with mock.patch.object(poke.Client, "get", return_value=x), mock.patch.object(poke, "envoyer", return_value=True) as e:
+            self.assertEqual(poke.rumeurs(etat, src, "12:00")[0], "ok"); poke.rumeurs(etat, src, "12:05")
+        self.assertEqual(e.call_count, 1); self.assertIn("35.99", e.call_args[0][0])
 
 if __name__ == "__main__": unittest.main()
