@@ -34,7 +34,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.passage(etat, oui), 0)
         self.passage(etat, non); etat["offres"]["https://t/a"]["alerte"] = time.time() - 3600
         self.assertEqual(self.passage(etat, oui), 1)
-        self.assertEqual(self.passage({}, dict(oui, prix=129.9)), 0)
+        self.assertEqual(self.passage({}, dict(oui, prix=139.9)), 0)
         self.assertEqual(self.passage({}, oui, {"nom": "Fnac", "marketplace": True}), 0)
 
     def test_echec_envoi_reessaye(self):
@@ -107,5 +107,12 @@ class T(unittest.TestCase):
         with mock.patch.object(poke, "envoyer", return_value=True) as e:
             poke.ENVOIS.clear(); poke.traiter({}, B, o, "12:00"); poke.vider_file()
         self.assertEqual(e.call_count, 9)
+
+    def test_seuils(self):
+        etat = {"marge": 60}; s = lambda t: poke.seuil(etat, poke.classer(t))
+        self.assertEqual((s("Pokémon ETB 30 ans"), s("Pokémon UPC 30 ans"), s("Pokémon Bundle 30 ans")), (89.58, 367.98, 41.39))
+        poke.regler_seuil(etat, ["etb", "65"]); poke.regler_seuil(etat, ["10"])
+        self.assertEqual((s("Pokémon ETB 30 ans"), s("Pokémon UPC 30 ans"), s("Pokémon Bundle 30 ans")), (92.38, 367.98, 39.59))
+        self.assertIn("Exemples", poke.regler_seuil(etat, ["blabla", "10"])); self.assertIn("Exemples", poke.regler_seuil(etat, []))
 
 if __name__ == "__main__": unittest.main()

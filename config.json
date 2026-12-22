@@ -1,4 +1,9 @@
 {
+ "marges": {
+  "tout": 15,
+  "upc": 60,
+  "etb": 60
+ },
  "produits": [
   {
    "type": "UPC 30 ans",
@@ -7,8 +12,7 @@
     "upc"
    ],
    "serie": "30 ans",
-   "retail": 229.99,
-   "max": 260
+   "retail": 229.99
   },
   {
    "type": "ETB 30 ans",
@@ -20,8 +24,7 @@
     "elite trainer"
    ],
    "serie": "30 ans",
-   "retail": 55.99,
-   "max": 66
+   "retail": 55.99
   },
   {
    "type": "Bundle 30 ans",
@@ -31,8 +34,7 @@
     "lot de boosters"
    ],
    "serie": "30 ans",
-   "retail": 35.99,
-   "max": 44
+   "retail": 35.99
   },
   {
    "type": "Pokébox 30 ans",
@@ -118,8 +120,7 @@
     "pack 2 boosters"
    ],
    "serie": "30 ans",
-   "retail": 11.99,
-   "max": 14.99
+   "retail": 11.99
   },
   {
    "type": "Mini Tin 30 ans",
@@ -176,8 +177,7 @@
     "36 boosters"
    ],
    "serie": "recherchee",
-   "retail": 215.9,
-   "max": 230
+   "retail": 215.9
   },
   {
    "type": "ETB",
@@ -189,8 +189,7 @@
     "elite trainer"
    ],
    "serie": "recherchee",
-   "retail": 59.99,
-   "max": 66
+   "retail": 59.99
   },
   {
    "type": "Bundle",
@@ -200,8 +199,7 @@
     "lot de boosters"
    ],
    "serie": "recherchee",
-   "retail": 35.99,
-   "max": 44
+   "retail": 35.99
   },
   {
    "type": "Tripack",
@@ -211,8 +209,7 @@
     "3 boosters"
    ],
    "serie": "recherchee",
-   "retail": 17.99,
-   "max": 22
+   "retail": 17.99
   },
   {
    "type": "Duopack",
@@ -230,8 +227,7 @@
     "mini boite"
    ],
    "serie": "recherchee",
-   "retail": 12.99,
-   "max": 16
+   "retail": 12.99
   },
   {
    "type": "UPC",
@@ -261,8 +257,7 @@
     "booster"
    ],
    "serie": "recherchee",
-   "retail": 6.99,
-   "max": 8
+   "retail": 6.99
   }
  ],
  "exclure": [

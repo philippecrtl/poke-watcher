@@ -370,16 +370,37 @@ def commandes(etat):
         elif c == "/produits":
             envoyer("\n".join(f"• {p['type']}{' (151, Prismatiques, Chaos Ascendant…)' if p['serie'] == 'recherchee' else ''} : max {seuil(etat, p):.2f} €" for p in CFG["produits"]))
         elif c == "/seuil":
-            try: etat["marge"] = max(0, min(100, int(mots[1]))); envoyer(f"Alerte jusqu'au retail +{etat['marge']} %.")
-            except (IndexError, ValueError): envoyer("Exemple : /seuil 15 pour accepter jusqu'à retail +15 %.\n/seuil 10 pour revenir au réglage habituel.")
+            envoyer(regler_seuil(etat, mots[1:]))
         else: envoyer("Commande inconnue. Essaie /status ou /test.")
     if dernier is not None: tg("getUpdates", offset=dernier + 1, timeout=0)
 
 
+def marges(etat):
+    if "marges" not in etat: etat["marges"] = dict(CFG["marges"]); etat.pop("marge", None)
+    return etat["marges"]
+
+
+def famille(p):
+    """Mot utilisable dans /seuil : upc, etb, bundle, display…"""
+    return norm(p["type"]).split()[0]
+
+
 def seuil(etat, p):
-    marge = etat.get("marge", 10)
+    m = marges(etat)
     if p["retail"] is None: return p["max"]
-    return p["max"] if marge == 10 and "max" in p else round(p["retail"] * (1 + marge / 100), 2)
+    return round(p["retail"] * (1 + m.get(famille(p), m["tout"]) / 100), 2)
+
+
+def regler_seuil(etat, mots):
+    """/seuil 15 (tout le reste), /seuil upc 60, /seuil etb upc 60."""
+    m, noms = marges(etat), {famille(p) for p in CFG["produits"]}
+    voulus, nombre = [norm(x) for x in mots[:-1]], (mots or [""])[-1].rstrip("%")
+    if nombre.isdigit() and int(nombre) <= 200 and all(v in noms for v in voulus):
+        for v in voulus or ["tout"]: m[v] = int(nombre)
+        debut = "✅ Réglé."
+    else:
+        debut = "Exemples : /seuil 15 pour l'ensemble, /seuil upc 60 ou /seuil etb 60 pour un seul type.\nTypes : " + ", ".join(sorted(noms)) + "."
+    return debut + "\n\nSeuils actuels au-dessus du retail :\n" + "\n".join(f"• {'Tout le reste' if k == 'tout' else k.upper()} : +{v} %" for k, v in sorted(m.items(), key=lambda x: x[0] == "tout"))
 
 
 # ---------- Alertes ----------
