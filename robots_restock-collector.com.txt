@@ -1,0 +1,55 @@
+# robots.txt de restock-collector.com
+# Règle : on ne bloque que les URL sans valeur pour la recherche. CSS, JS, images et /wp-content/
+# restent accessibles : Google en a besoin pour rendre les pages et mesurer les Core Web Vitals.
+
+User-agent: *
+
+# Administration (admin-ajax reste autorisé : utilisé par le site)
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+# Bloc Signalements des fiches produit (rc-communaute, chargé en AJAX) : sans valeur pour la recherche et
+# jamais mis en cache ; Googlebot l'appelait à chaque rendu de fiche (9 % du crawl, docs/63)
+Disallow: /wp-admin/admin-ajax.php?action=rc_comm_bloc
+
+# Recherche interne : pages sans valeur propre, duplication
+Disallow: /*?s=
+Disallow: /*&s=
+Disallow: /search/
+
+# Permaliens bruts (le site utilise /%postname%/), pièces jointes, commentaires, intégrations
+Disallow: /*?p=
+Disallow: /*?page_id=
+Disallow: /*?attachment_id=
+Disallow: /*?replytocom
+Disallow: /*/trackback/
+Disallow: /*/embed/$
+Disallow: /comments/feed/
+
+# Fichiers techniques
+Disallow: /xmlrpc.php
+Disallow: /readme.html
+Disallow: /license.txt
+Disallow: /wp-content/cache/
+Disallow: /wp-content/upgrade/
+
+# Rendu autorisé explicitement (prioritaire sur les règles ci-dessus)
+Allow: /wp-content/uploads/
+Allow: /wp-content/themes/
+Allow: /wp-content/plugins/
+Allow: /wp-includes/
+Allow: /*.css$
+Allow: /*.js$
+Allow: /*.webp$
+Allow: /*.jpg$
+Allow: /*.png$
+Allow: /*.svg$
+Allow: /*.woff2$
+
+# Moteurs de réponse et assistants IA : bienvenus (règle générale ci-dessus).
+# Index du site pour eux   : https://restock-collector.com/llms.txt
+# Catalogue complet        : https://restock-collector.com/llms-full.txt
+# Flux des restocks (RSS)  : https://restock-collector.com/feed/restocks/
+
+Sitemap: https://restock-collector.com/sitemap_index.xml
+Sitemap: https://restock-collector.com/google-news.xml
