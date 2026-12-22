@@ -359,7 +359,8 @@ def commandes(etat):
         if not moi:
             if not envoyer(f"Ton identifiant : <code>{chat}</code>\nAjoute-le dans les secrets GitHub sous le nom TELEGRAM_CHAT_ID.", chat=chat): return
         elif chat != moi: continue
-        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /status /produits /seuil /pause /reprendre /test")
+        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /top /status /produits /seuil /pause /reprendre /test")
+        elif c == "/top": etat["top_demande"] = True
         elif c == "/pause": etat["pause"] = True; envoyer("⏸ Alertes en pause. /reprendre pour relancer.")
         elif c == "/reprendre": etat["pause"] = False; envoyer("▶️ Alertes relancées.")
         elif c == "/status":
@@ -404,7 +405,7 @@ def regler_seuil(etat, mots):
 
 
 # ---------- Alertes ----------
-FILE, ENVOIS, MAX_ALERTES = [], [], 8
+FILE = []
 
 
 def lire_taux():
@@ -414,11 +415,48 @@ def lire_taux():
     except Exception as e: print("taux CHF : repli", type(e).__name__)
 
 
-def vider_file():
-    """Au-delà de quelques alertes par passage, le reste part dans un seul message."""
-    for i in range(0, len(FILE), 20):
-        envoyer("📋 <b>Autres produits trouvés</b>\n" + "\n".join(FILE[i:i + 20]))
-    FILE.clear(); ENVOIS.clear()
+BONUS = {"upc": 40, "etb": 30, "bundle": 25, "figurine": 15, "metamorph": 15, "eaux": 25, "display": 15, "classeur": 10, "booster": -25, "duopack": -10}
+
+
+def interet(o, p, b, nom, anglais):
+    """Plus c'est haut, mieux c'est : écart au retail, puis type, série, langue et fiabilité."""
+    n = BONUS.get(famille(p), 0) - ((o["prix"] / p["retail"] - 1) * 100 if p["retail"] else 20)
+    if re.search(r"30 ans|151|Prismatiques", nom): n += 15
+    if anglais: n -= 12
+    if b.get("pays") == "CH": n -= 12
+    if b.get("comparateur"): n -= 8
+    return round(n, 1)
+
+
+def ligne_top(i, u, s):
+    return (f"<b>{i}. {html.escape(s['type'])} · {s['prix']:.2f} €</b> ({s['ecart']})\n"
+            f"<a href=\"{html.escape(u)}\">{html.escape(html.unescape(s['titre'])[:80])}</a>\n{html.escape(s['boutique'])}{s['infos']}")
+
+
+def classement(offres, titre, maxi=15):
+    """Envoie les offres de la plus à la moins intéressante (2 au plus par type de produit)."""
+    vus, choix = {}, []
+    for u, s in sorted(offres, key=lambda x: -x[1]["score"]):
+        if vus.get(s["type"], 0) < 2 and len(choix) < maxi:
+            vus[s["type"]] = vus.get(s["type"], 0) + 1; choix.append((u, s))
+    if not choix: return envoyer(titre + "\n\nRien sous tes seuils en ce moment.")
+    reste = len(offres) - len(choix)
+    return envoyer(titre + "\n\n" + "\n\n".join(ligne_top(i, u, s) for i, (u, s) in enumerate(choix, 1))
+                   + (f"\n\n+ {reste} autres offres moins intéressantes." if reste else "") + "\n\n⚠️ Vérifie stock, délai et avis avant de payer.")
+
+
+def vider_file(etat):
+    if FILE:
+        titre = "🚨 <b>Nouvelle offre</b>" if len(FILE) == 1 else f"🚨 <b>{len(FILE)} nouvelles offres, les meilleures en haut</b>"
+        if classement(FILE, titre):
+            for _, s in FILE: s["dispo"], s["alerte"] = True, time.time()
+    FILE.clear()
+
+
+def envoyer_top(etat):
+    actuelles = [(u, s) for u, s in etat.get("offres", {}).items() if s.get("bon") and time.time() - s.get("t", 0) < 3600]
+    if classement(actuelles, "🏆 <b>Les meilleures offres du moment</b>"):
+        for _, s in actuelles: s["dispo"], s["alerte"] = True, time.time()
 
 
 def traiter(etat, b, offres, maintenant):
@@ -433,30 +471,19 @@ def traiter(etat, b, offres, maintenant):
         # Un prix sous la moitié du retail est presque toujours une erreur de lecture ou une arnaque.
         bon = bool(o["stock"] and o["prix"] and (p["retail"] or 0) * 0.5 <= o["prix"] <= seuil(etat, p))
         if b.get("magasin_30ans") and "30 ans" in nom: bon = False
-        s.update(boutique=b["nom"], titre=o["titre"][:120], type=nom, prix=o["prix"], stock=o["stock"], vu=maintenant)
+        s.update(boutique=b["nom"], titre=o["titre"][:120], type=nom, prix=o["prix"], stock=o["stock"], vu=maintenant, bon=bon, t=time.time())
         if not bon: s["dispo"] = False; continue
+        vend = o.get("vendeur")
+        if b.get("marketplace") and vend and norm(b["nom"]).split()[-1] not in norm(vend): s["bon"] = False; continue
+        anglais = re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|chaos rising|prismatic)\b", norm(o["titre"])) is not None
+        infos = [DRAPEAU.get(b.get("pays"), ""), "anglais ?" if anglais else "",
+                 {"preorder": "précommande", "presale": "précommande", "instoreonly": "en magasin seulement"}.get(o["dispo"], ""),
+                 "via comparateur, à vérifier" if b.get("comparateur") else "", "marketplace : vérifie le vendeur" if b.get("marketplace") and not vend else ""]
+        s["infos"] = "".join(f" · {x}" for x in infos if x)
+        s["ecart"] = f"{(o['prix'] / p['retail'] - 1) * 100:+.0f} % / retail" if p["retail"] else "prix conseillé inconnu"
+        s["score"] = interet(o, p, b, nom, anglais)
         if s["dispo"] or time.time() - s["alerte"] < 1800 or etat.get("pause"): continue
-        vend, tiers = o.get("vendeur"), False
-        if b.get("marketplace"):
-            if vend and norm(b["nom"]).split()[-1] not in norm(vend): tiers = True
-            ligne = f"Vendeur : {vend or '⚠️ à vérifier sur la fiche (marketplace)'}"
-        else: ligne = f"Vendeur : {b['nom']}"
-        if tiers: continue
-        ecart = f"{(o['prix'] / p['retail'] - 1) * 100:+.0f} % / retail" if p["retail"] else "prix conseillé inconnu"
-        pays = DRAPEAU.get(b.get("pays"), "")
-        if len(ENVOIS) >= MAX_ALERTES:
-            FILE.append(f"• <a href=\"{html.escape(o['url'])}\">{html.escape(nom)}</a> · {o['prix']:.2f} € ({ecart}) · {html.escape(b['nom'])} {pays}")
-            s["dispo"], s["alerte"] = True, time.time()
-            continue
-        nature = {"preorder": "📦 PRÉCOMMANDE (vérifie la date)", "presale": "📦 PRÉCOMMANDE (vérifie la date)",
-                  "instoreonly": "🏬 EN MAGASIN SEULEMENT"}.get(o["dispo"], "🚨 CONFIRMÉ EN STOCK")
-        if b.get("comparateur"): nature, ligne = "🟡 SIGNALÉ PAR UN COMPARATEUR (à vérifier)", "Vendeur : voir la fiche"
-        if re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|chaos rising|prismatic)\b", norm(o["titre"])): nom += " (version anglaise ?)"
-        texte = (f"<b>{nature}</b>\n<b>{html.escape(nom)}</b> · {o['prix']:.2f} € ({ecart})\n"
-                 f"{html.escape(o['titre'][:150])}\nBoutique : {html.escape(b['nom'])} {pays}\n{html.escape(ligne)}\n"
-                 f"{'Suisse : livraison en France et douane à vérifier' if b.get('pays') == 'CH' else 'Livraison en France à vérifier' if pays else 'Livraison ou retrait : à vérifier sur la fiche'}\n"
-                 + ("⚠️ Petite boutique : regarde les avis avant de payer\n" if b.get("groupe") == "D" else "") + f"Vu à {maintenant}")
-        if envoyer(texte, o["url"]): ENVOIS.append(1); s["dispo"], s["alerte"] = True, time.time()
+        FILE.append((o["url"], s))
 
 
 def sante(etat, nom, statut, detail, maintenant):
@@ -531,6 +558,9 @@ def main(dossier):
     # Les rumeurs d'abord : c'est la source la plus rapide.
     flux = {s["nom"]: rumeurs(etat, s, dt.datetime.now(PARIS).strftime("%H:%M")) for s in CFG["rumeurs"]}
     mems = etat.setdefault("mem", {})
+    if etat.get("top_v") != CFG.get("top_v"): etat["top_v"], etat["top_demande"] = CFG.get("top_v"), True
+    if etat.get("top_demande"):                  # classement demandé : on relit toutes les boutiques
+        for m in mems.values(): m["visite"] = 0
     with cf.ThreadPoolExecutor(50) as ex:
         taches = {ex.submit(visiter, b, mems.setdefault(b["nom"], {})): b for b in CFG["boutiques"]}
         for t in cf.as_completed(taches):
@@ -545,7 +575,8 @@ def main(dossier):
             sante(etat, b["nom"], statut, detail, maintenant)
             print(f"{b['nom']:16} {statut:10} {len(offres)} offre(s) {detail}")
     etat["passage"] = dt.datetime.now(PARIS).strftime("%d/%m/%Y %H:%M")
-    vider_file()
+    if etat.pop("top_demande", None): FILE.clear(); envoyer_top(etat)
+    else: vider_file(etat)
     limite = (dt.datetime.now(PARIS) - dt.timedelta(days=3)).strftime("%m%d")
     etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if o.get("boutique") in noms and o["vu"][3:5] + o["vu"][:2] >= limite}
     os.makedirs(dossier, exist_ok=True)

@@ -25,7 +25,7 @@ class T(unittest.TestCase):
 
     def passage(self, etat, o, b=B):
         with mock.patch.object(poke, "envoyer", return_value=True) as e:
-            poke.ENVOIS.clear(); poke.traiter(etat, b, [o], "12:00"); return e.call_count
+            poke.FILE.clear(); poke.traiter(etat, b, [o], "12:00"); poke.vider_file(etat); return e.call_count
 
     def test_alertes(self):
         etat, oui, non = {}, poke.lire_fiche(LD % ("InStock", "Test"), "https://t/a"), poke.lire_fiche(LD % ("OutOfStock", "Test"), "https://t/a")
@@ -39,7 +39,7 @@ class T(unittest.TestCase):
 
     def test_echec_envoi_reessaye(self):
         etat, o = {}, poke.lire_fiche(LD % ("InStock", "Test"), "https://t/a")
-        with mock.patch.object(poke, "envoyer", return_value=False): poke.traiter(etat, B, [o], "12:00")
+        with mock.patch.object(poke, "envoyer", return_value=False): poke.FILE.clear(); poke.traiter(etat, B, [o], "12:00"); poke.vider_file(etat)
         self.assertEqual(self.passage(etat, o), 1)
 
     def test_blocage_pause(self):
@@ -102,11 +102,15 @@ class T(unittest.TestCase):
         with mock.patch.object(poke, "http", return_value="User-agent: *\nDisallow: /*?s=\nDisallow: /a\nAllow: /a/b$"):
             self.assertEqual([cl.robots("https://x" + p) for p in ("/?s=1", "/a/c", "/a/b", "/z")], [False, False, True, True])
 
-    def test_recap_quand_trop_d_alertes(self):
-        o = [dict(poke.lire_fiche(LD % ("InStock", "Test"), f"https://t/{i}")) for i in range(12)]
+    def test_classement(self):
+        f = lambda titre, prix, u: {"titre": titre, "prix": prix, "url": "https://t/" + u, "stock": True, "dispo": "instock", "vendeur": None}
+        o = [f("Booster Pokémon Chaos Ascendant", 6.99, "b"), f("Pokémon ETB 30 ans", 85, "e2"), f("Pokémon ETB 30 ans", 56, "e1"), f("Pokémon UPC 30 ans", 230, "u"), f("Pokémon ETB 30 ans", 80, "e3")]
         with mock.patch.object(poke, "envoyer", return_value=True) as e:
-            poke.ENVOIS.clear(); poke.traiter({}, B, o, "12:00"); poke.vider_file()
-        self.assertEqual(e.call_count, 9)
+            poke.FILE.clear(); etat = {}; poke.traiter(etat, B, o, "12:00"); poke.vider_file(etat); poke.envoyer_top(etat)
+        self.assertEqual(e.call_count, 2)
+        for appel in e.call_args_list:
+            x = appel[0][0]; pos = [x.index(f"https://t/{k}\"") for k in ("u", "e1", "e3", "b")]
+            self.assertEqual(pos, sorted(pos)); self.assertNotIn("https://t/e2", x); self.assertIn("+ 1 autres", x)
 
     def test_seuils(self):
         etat = {"marge": 60}; s = lambda t: poke.seuil(etat, poke.classer(t))
