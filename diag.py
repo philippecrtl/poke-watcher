@@ -1,10 +1,6 @@
 import json,os,poke,urllib.parse
 os.makedirs("/tmp/d",exist_ok=True); idx=[]
-urls=[]
-for b in poke.CFG["boutiques"]:
-    if b["nom"] in ("Smyths Toys","Micromania","JouéClub","Philibert"): urls+=b["fiches"][:2]
-    if b["nom"] in ("Auchan","La Grande Récré","Blazing Tail"): urls.append(b["accueil"])
-urls+=["https://nexthobby.fr/","https://nexthobby.fr/?rest_route=/wc/store/v1/products&per_page=20&search=pokemon","https://nexthobby.fr/produit/pokemon-30e-anniversaire-coffret-collection-classeur/","https://www.blazingtail.fr/108990-coffret-poster-pokemon-30eme-anniversaire.html","https://lecrocodeal.com/feed/","https://lecrocodeal.com/coffret-pokemon-dresseur-elite-30e-anniversaire"]
+urls=["https://www.bcd-jeux.fr/511809-pokemon-tcg","https://www.philibertnet.com/fr/212-pokemon","https://www.blazingtail.fr/1323-upc-pokemon","https://restock-collector.com/pokemon/etb/30e-anniversaire/","https://cardz.gg/pokemon/serie/30e-anniversaire","https://www.auchan.fr/recherche?text=pokemon%2030%20ans","https://www.dealabs.com/rss/groupe/pokemon","https://www.dealabs.com/groupe/pokemon","https://news.google.com/rss/search?q=pokemon+30+ans+restock&hl=fr&gl=FR&ceid=FR:fr","https://touteslesbox.fr/feed/","https://maptcg.com/pokemon-30-ans"]
 mem={}
 for i,u in enumerate(urls):
     c=poke.Client(mem)
