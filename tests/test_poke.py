@@ -12,7 +12,7 @@ class T(unittest.TestCase):
         self.assertEqual(c("Pokémon 30ᵉ Anniversaire Coffret Dresseur d'Élite"), "ETB 30 ans")
         self.assertEqual(c("Pokémon - Bundle 6 Boosters 30ème Anniversaire"), "Bundle 30 ans")
         self.assertEqual(c("Coffret Collection Ultra-Premium Pokémon 30 ans Soirée"), "UPC 30 ans")
-        self.assertEqual(c("Pokémon Évolutions Prismatiques ETB"), "ETB série recherchée")
+        self.assertEqual(c("Pokémon Évolutions Prismatiques ETB"), "ETB")
         self.assertIsNone(c("Pokémon Faille Paradoxe ETB"))
         self.assertIsNone(c("Protège-cartes Pokémon 30 ans ETB"))
         self.assertIsNone(c("Magic 30th Anniversary bundle"))
@@ -25,7 +25,7 @@ class T(unittest.TestCase):
 
     def passage(self, etat, o, b=B):
         with mock.patch.object(poke, "envoyer", return_value=True) as e:
-            poke.traiter(etat, b, [o], "12:00"); return e.call_count
+            poke.ENVOIS.clear(); poke.traiter(etat, b, [o], "12:00"); return e.call_count
 
     def test_alertes(self):
         etat, oui, non = {}, poke.lire_fiche(LD % ("InStock", "Test"), "https://t/a"), poke.lire_fiche(LD % ("OutOfStock", "Test"), "https://t/a")
@@ -76,5 +76,36 @@ class T(unittest.TestCase):
         with mock.patch.dict(os.environ, TELEGRAM_TOKEN="1:a"), mock.patch.object(poke.time, "sleep"), \
              mock.patch.object(poke.urllib.request, "urlopen", side_effect=[poke.urllib.error.URLError("x"), rep]):
             self.assertEqual(poke.tg("getMe"), {"ok": 1})
+
+    def test_gamme(self):
+        c = lambda t: (poke.classer(t) or {}).get("type")
+        for titre, attendu in {"Pokémon Coffret Collection Classeur - 30e Anniversaire": "Classeur 30 ans", "Pokémon Mini Tin 30ᵉ Anniversaire (FR)": "Mini Tin 30 ans",
+                "Pokémon Display Chaos Ascendant ME04 36 Boosters": "Display", "Pokémon Demi Display 18 boosters ME04 Chaos Ascendant": "Demi-display",
+                "Pokémon Tripack Chaos Ascendant Reptincel": "Tripack", "Booster Pokémon ME04 Chaos Ascendant": "Booster", "Pokémon 151 Bundle 6 boosters": "Bundle",
+                "Pokémon Pokébox 30e Anniversaire Amphinobi-ex": "Pokébox 30 ans", "Pokémon Dracaufeu 151/165": None, "Pokémon Display 151 sv2a japonais": None,
+                "Pokémon Coffret Dresseur d'Élite 30e Anniversaire + Protection Acrylique": None, "Pokémon Nuit Noire Display 36 boosters": None}.items():
+            self.assertEqual(c(titre), attendu, titre)
+        self.assertEqual(poke.libelle(poke.classer("Pokémon ETB Évolutions Prismatiques"), "Pokémon ETB Évolutions Prismatiques"), "ETB Évolutions Prismatiques")
+
+    def test_auto_shopify_et_devise(self):
+        pages = {"https://s.ch/robots.txt": "User-agent: *\nDisallow: /search", "https://s.ch/collections.json?limit=250": '{"collections":[{"title":"Pokémon 30 ans","handle":"p30"},{"title":"Lorcana","handle":"l"}]}',
+                 "https://s.ch/collections/p30/products.json?limit=250": '{"products":[{"title":"ETB 30e Anniversaire","handle":"etb","variants":[{"available":true,"price":"50.00"}]}]}'}
+        b, mem = {"nom": "S", "groupe": "D", "auto": "https://s.ch", "pays": "CH", "devise": "CHF"}, {}
+        with mock.patch.object(poke, "http", side_effect=lambda u, timeout=0, vide_ok=False: pages[u]), mock.patch.object(poke, "PAUSE", 0):
+            s, d, o = poke.visiter(b, mem); self.assertIsNone(poke.visiter(b, mem))
+        self.assertEqual((s, len(o)), ("ok", 1))
+        etat = {}; self.assertEqual(self.passage(etat, o[0], b), 1)
+        self.assertGreater(etat["offres"]["https://s.ch/products/etb"]["prix"], 50)
+
+    def test_robots_jokers(self):
+        cl = poke.Client({})
+        with mock.patch.object(poke, "http", return_value="User-agent: *\nDisallow: /*?s=\nDisallow: /a\nAllow: /a/b$"):
+            self.assertEqual([cl.robots("https://x" + p) for p in ("/?s=1", "/a/c", "/a/b", "/z")], [False, False, True, True])
+
+    def test_recap_quand_trop_d_alertes(self):
+        o = [dict(poke.lire_fiche(LD % ("InStock", "Test"), f"https://t/{i}")) for i in range(12)]
+        with mock.patch.object(poke, "envoyer", return_value=True) as e:
+            poke.ENVOIS.clear(); poke.traiter({}, B, o, "12:00"); poke.vider_file()
+        self.assertEqual(e.call_count, 9)
 
 if __name__ == "__main__": unittest.main()

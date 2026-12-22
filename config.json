@@ -1,273 +1,878 @@
 {
-  "produits": [
-    {
-      "type": "UPC 30 ans",
-      "mots": [
-        "ultra premium",
-        "upc"
-      ],
-      "serie": "30 ans",
-      "max": 260,
-      "retail": 229.99,
-      "prio": 1
-    },
-    {
-      "type": "Bundle 30 ans",
-      "mots": [
-        "bundle",
-        "lot de 6 boosters"
-      ],
-      "serie": "30 ans",
-      "max": 44,
-      "retail": 35.99,
-      "prio": 1
-    },
-    {
-      "type": "ETB 30 ans",
-      "mots": [
-        "dresseur d elite",
-        "dresseur delite",
-        "etb",
-        "elite trainer"
-      ],
-      "serie": "30 ans",
-      "max": 66,
-      "retail": 55.99,
-      "prio": 1
-    },
-    {
-      "type": "Coffret ex 30 ans",
-      "mots": [
-        "nymphali",
-        "amphinobi"
-      ],
-      "serie": "30 ans",
-      "max": 28.5,
-      "retail": 25.99,
-      "prio": 2
-    },
-    {
-      "type": "Tripack 30 ans",
-      "mots": [
-        "tripack",
-        "tri pack"
-      ],
-      "serie": "30 ans",
-      "max": 22,
-      "retail": 19.99,
-      "prio": 2
-    },
-    {
-      "type": "Mini Tin 30 ans",
-      "mots": [
-        "mini tin",
-        "mini boite"
-      ],
-      "serie": "30 ans",
-      "max": 16.5,
-      "retail": 14.99,
-      "prio": 2
-    },
-    {
-      "type": "Eaux Florissantes 151",
-      "mots": [
-        "eaux florissantes"
-      ],
-      "serie": null,
-      "max": 110,
-      "retail": 99.99,
-      "prio": 2
-    },
-    {
-      "type": "ETB série recherchée",
-      "mots": [
-        "dresseur d elite",
-        "dresseur delite",
-        "etb",
-        "elite trainer"
-      ],
-      "serie": "recherchee",
-      "max": 66,
-      "retail": 59.99,
-      "prio": 2
-    },
-    {
-      "type": "Bundle série recherchée",
-      "mots": [
-        "bundle",
-        "lot de 6 boosters"
-      ],
-      "serie": "recherchee",
-      "max": 44,
-      "retail": 37.9,
-      "prio": 2
-    }
-  ],
-  "exclure": [
-    "japonais",
-    "chinois",
-    "coreen",
-    "protege cartes",
-    "lot de 2",
-    "carte a l unite",
-    "display acrylique",
-    "plexi",
-    "vide",
-    "occasion",
-    "abime"
-  ],
-  "boutiques": [
-    {
-      "nom": "Smyths Toys",
-      "groupe": "A",
-      "fiches": [
-        "https://www.smythstoys.com/fr/fr-fr/jouets/jeux-de-societe-et-puzzles/cartes-a-collectionner/cartes-pokemon/pokemon-coffret-dresseur-delite-30eme-anniversaire/p/261821",
-        "https://www.smythstoys.com/fr/fr-fr/marques/pokemon/pokemon-bundle-6-boosters-30eme-anniversaire/p/261769",
-        "https://www.smythstoys.com/fr/fr-fr/jouets/jeux-de-societe-et-puzzles/cartes-a-collectionner/cartes-pokemon/pokemon-coffret-nymphali-ex-30eme-anniversaire/p/261788"
-      ]
-    },
-    {
-      "nom": "Micromania",
-      "groupe": "A",
-      "fiches": [
-        "https://www.micromania.fr/p/coffret-dresseur-d-elite-pokemon-30-ans-162654.html"
-      ],
-      "accueil": "https://www.micromania.fr/"
-    },
-    {
-      "nom": "JouéClub",
-      "groupe": "A",
-      "fiches": [
-        "https://www.joueclub.fr/pokemon/pokemon-30eme-anniversaire-coffret-dresseur-d-elite-0196214144835.html"
-      ],
-      "accueil": "https://www.joueclub.fr/"
-    },
-    {
-      "nom": "E.Leclerc",
-      "groupe": "A",
-      "marketplace": true,
-      "fiches": [
-        "https://www.e.leclerc/fp/0196214144835",
-        "https://www.e.leclerc/fp/0196214155336"
-      ]
-    },
-    {
-      "nom": "King Jouet",
-      "groupe": "A",
-      "accueil": "https://www.king-jouet.com/"
-    },
-    {
-      "nom": "La Grande Récré",
-      "groupe": "A",
-      "accueil": "https://www.lagranderecre.fr/"
-    },
-    {
-      "nom": "Fnac",
-      "groupe": "A",
-      "marketplace": true,
-      "accueil": "https://www.fnac.com/"
-    },
-    {
-      "nom": "Cultura",
-      "groupe": "A",
-      "marketplace": true,
-      "accueil": "https://www.cultura.com/"
-    },
-    {
-      "nom": "Carrefour",
-      "groupe": "A",
-      "marketplace": true,
-      "accueil": "https://www.carrefour.fr/"
-    },
-    {
-      "nom": "Auchan",
-      "groupe": "A",
-      "marketplace": true,
-      "listes": [
-        "https://www.auchan.fr/recherche?text=pokemon%2030%20ans"
-      ],
-      "filtre": "/pr-C"
-    },
-    {
-      "nom": "BCD Jeux",
-      "groupe": "B",
-      "listes": [
-        "https://www.bcd-jeux.fr/511809-pokemon-tcg"
-      ],
-      "fiches": [
-        "https://www.bcd-jeux.fr/pokemon-tcg/39006-pokemon-anniversaire-30-ans-coffret-etb-dresseur-d-elite-pokemon-196214144835.html"
-      ]
-    },
-    {
-      "nom": "Philibert",
-      "groupe": "B",
-      "fiches": [
-        "https://www.philibertnet.com/fr/pokemon/181759-pokemon-30-ans-coffret-dresseur-d-elite-boite-descellee-196214144835.html",
-        "https://www.philibertnet.com/fr/pokemon/184748-pokemon-30-ans-coffret-ultra-premium-noctali-descelle-196214155398.html"
-      ],
-      "listes": [
-        "https://www.philibertnet.com/fr/212-pokemon"
-      ],
-      "bouton": "btn-add-to-cart[^>]*data-pid=\"ID\""
-    },
-    {
-      "nom": "Play-In",
-      "groupe": "B",
-      "fiches": [
-        "https://www.play-in.com/fr/produit/659644/coffret-collection-ultra-premium-pokemon-30-ans-journee-mentali-fr",
-        "https://www.play-in.com/fr/produit/659645/coffret-collection-ultra-premium-pokemon-30-ans-soiree-noctali-fr",
-        "https://www.play-in.com/fr/produit/659626/bundle-6-boosters-pokemon-30-ans-fr",
-        "https://www.play-in.com/fr/produit/659570/coffret-dresseur-d-elite-etb-pokemon-30-ans-fr",
-        "https://www.play-in.com/fr/produit/659629/mini-tin-pokemon-30-ans-jour-mentali-fr"
-      ]
-    },
-    {
-      "nom": "Next Hobby",
-      "groupe": "B",
-      "woo": "https://nexthobby.fr"
-    },
-    {
-      "nom": "Yokaï Fusion",
-      "groupe": "B",
-      "woo": "https://www.yokaifusion.fr",
-      "listes": [
-        "https://www.yokaifusion.fr/index.php/categorie-produit/tcg-pokemon-30-ans/"
-      ]
-    },
-    {
-      "nom": "Lorenzone",
-      "groupe": "B",
-      "shopify": "https://lorenzone.fr/collections/coffret-pokemon"
-    },
-    {
-      "nom": "Blazing Tail",
-      "groupe": "B",
-      "listes": [
-        "https://www.blazingtail.fr/1323-upc-pokemon",
-        "https://www.blazingtail.fr/1319-etb-pokemon",
-        "https://www.blazingtail.fr/1320-tripack-pokemon"
-      ]
-    },
-    {
-      "nom": "Restock Collector",
-      "groupe": "C",
-      "comparateur": true,
-      "fiches": [
-        "https://restock-collector.com/pokemon/bundle/30e-anniversaire/",
-        "https://restock-collector.com/pokemon/etb/30e-anniversaire/",
-        "https://restock-collector.com/pokemon/tin/30e-anniversaire/"
-      ]
-    }
-  ],
-  "rumeurs": [
-    {
-      "nom": "Dealabs",
-      "url": "https://www.dealabs.com/rss/groupe/pokemon",
-      "deals": true
-    },
-    {
-      "nom": "TouteslesBox",
-      "url": "https://touteslesbox.fr/feed/"
-    }
-  ]
+ "produits": [
+  {
+   "type": "UPC 30 ans",
+   "mots": [
+    "ultra premium",
+    "upc"
+   ],
+   "serie": "30 ans",
+   "retail": 229.99,
+   "max": 260
+  },
+  {
+   "type": "ETB 30 ans",
+   "mots": [
+    "dresseur d elite",
+    "dresseur delite",
+    "dresseur elite",
+    "etb",
+    "elite trainer"
+   ],
+   "serie": "30 ans",
+   "retail": 55.99,
+   "max": 66
+  },
+  {
+   "type": "Bundle 30 ans",
+   "mots": [
+    "bundle",
+    "lot de 6 boosters",
+    "lot de boosters"
+   ],
+   "serie": "30 ans",
+   "retail": 35.99,
+   "max": 44
+  },
+  {
+   "type": "Pokébox 30 ans",
+   "mots": [
+    "pokebox",
+    "poke box",
+    "ex tin"
+   ],
+   "serie": "30 ans",
+   "retail": 25.99
+  },
+  {
+   "type": "Métamorph 30 ans",
+   "mots": [
+    "metamorph",
+    "ditto"
+   ],
+   "serie": "30 ans",
+   "retail": 49.99
+  },
+  {
+   "type": "Figurine Mew / Mewtwo 30 ans",
+   "mots": [
+    "figurine"
+   ],
+   "serie": "30 ans",
+   "retail": 49.99
+  },
+  {
+   "type": "Classeur 30 ans",
+   "mots": [
+    "classeur",
+    "binder"
+   ],
+   "serie": "30 ans",
+   "retail": 49.99
+  },
+  {
+   "type": "Poster 30 ans",
+   "mots": [
+    "poster"
+   ],
+   "serie": "30 ans",
+   "retail": 27.99
+  },
+  {
+   "type": "Deck de combat 30 ans",
+   "mots": [
+    "deck"
+   ],
+   "serie": "30 ans",
+   "retail": 19.99
+  },
+  {
+   "type": "Coffret ex 30 ans",
+   "mots": [
+    "nymphali",
+    "amphinobi",
+    "sylveon",
+    "greninja"
+   ],
+   "serie": "30 ans",
+   "retail": 27.99
+  },
+  {
+   "type": "Tripack / autocollant 30 ans",
+   "mots": [
+    "tripack",
+    "tri pack",
+    "autocollant",
+    "sticker"
+   ],
+   "serie": "30 ans",
+   "retail": 19.99
+  },
+  {
+   "type": "Duopack 30 ans",
+   "mots": [
+    "duopack",
+    "duo pack",
+    "blister",
+    "pack 2 boosters"
+   ],
+   "serie": "30 ans",
+   "retail": 11.99,
+   "max": 14.99
+  },
+  {
+   "type": "Mini Tin 30 ans",
+   "mots": [
+    "mini tin",
+    "mini boite",
+    "tin"
+   ],
+   "serie": "30 ans",
+   "retail": 14.99
+  },
+  {
+   "type": "Collection K.O. 30 ans",
+   "mots": [
+    "k o",
+    "ko",
+    "knock out"
+   ],
+   "serie": "30 ans",
+   "retail": 12.99
+  },
+  {
+   "type": "Autre coffret 30 ans",
+   "mots": [
+    "coffret",
+    "collection",
+    "box"
+   ],
+   "serie": "30 ans",
+   "retail": null,
+   "max": 45
+  },
+  {
+   "type": "Eaux Florissantes 151",
+   "mots": [
+    "eaux florissantes"
+   ],
+   "serie": null,
+   "retail": 99.99
+  },
+  {
+   "type": "Demi-display",
+   "mots": [
+    "demi display",
+    "18 boosters"
+   ],
+   "serie": "recherchee",
+   "retail": 110
+  },
+  {
+   "type": "Display",
+   "mots": [
+    "display",
+    "36 boosters"
+   ],
+   "serie": "recherchee",
+   "retail": 215.9,
+   "max": 230
+  },
+  {
+   "type": "ETB",
+   "mots": [
+    "dresseur d elite",
+    "dresseur delite",
+    "dresseur elite",
+    "etb",
+    "elite trainer"
+   ],
+   "serie": "recherchee",
+   "retail": 59.99,
+   "max": 66
+  },
+  {
+   "type": "Bundle",
+   "mots": [
+    "bundle",
+    "lot de 6 boosters",
+    "lot de boosters"
+   ],
+   "serie": "recherchee",
+   "retail": 35.99,
+   "max": 44
+  },
+  {
+   "type": "Tripack",
+   "mots": [
+    "tripack",
+    "tri pack",
+    "3 boosters"
+   ],
+   "serie": "recherchee",
+   "retail": 17.99,
+   "max": 22
+  },
+  {
+   "type": "Duopack",
+   "mots": [
+    "duopack",
+    "duo pack"
+   ],
+   "serie": "recherchee",
+   "retail": 14.99
+  },
+  {
+   "type": "Mini Tin",
+   "mots": [
+    "mini tin",
+    "mini boite"
+   ],
+   "serie": "recherchee",
+   "retail": 12.99,
+   "max": 16
+  },
+  {
+   "type": "UPC",
+   "mots": [
+    "ultra premium",
+    "upc"
+   ],
+   "serie": "recherchee",
+   "retail": null,
+   "max": 160
+  },
+  {
+   "type": "Coffret",
+   "mots": [
+    "coffret",
+    "collection",
+    "pokebox",
+    "tin"
+   ],
+   "serie": "recherchee",
+   "retail": null,
+   "max": 45
+  },
+  {
+   "type": "Booster",
+   "mots": [
+    "booster"
+   ],
+   "serie": "recherchee",
+   "retail": 6.99,
+   "max": 8
+  }
+ ],
+ "exclure": [
+  "japonais",
+  "japonaise",
+  "japanese",
+  "japan",
+  "jap",
+  "jp",
+  "chinois",
+  "chinese",
+  "coreen",
+  "coreenne",
+  "korean",
+  "kr",
+  "cn",
+  "m6a",
+  "sv2a",
+  "protege carte",
+  "protege cartes",
+  "sleeve",
+  "portfolio",
+  "tapis",
+  "playmat",
+  "lot de 2",
+  "carte a l unite",
+  "acrylique",
+  "protection",
+  "plexi",
+  "vide",
+  "occasion",
+  "abime",
+  "peluche",
+  "figurine funko",
+  "re ment",
+  "psa",
+  "code",
+  "codes",
+  "display vide",
+  "magic",
+  "one piece",
+  "lorcana",
+  "yu gi oh",
+  "dragon ball",
+  "naruto",
+  "gundam",
+  "riftbound"
+ ],
+ "boutiques": [
+  {
+   "nom": "Smyths Toys",
+   "groupe": "A",
+   "fiches": [
+    "https://www.smythstoys.com/fr/fr-fr/jouets/jeux-de-societe-et-puzzles/cartes-a-collectionner/cartes-pokemon/pokemon-coffret-dresseur-delite-30eme-anniversaire/p/261821",
+    "https://www.smythstoys.com/fr/fr-fr/marques/pokemon/pokemon-bundle-6-boosters-30eme-anniversaire/p/261769",
+    "https://www.smythstoys.com/fr/fr-fr/jouets/jeux-de-societe-et-puzzles/cartes-a-collectionner/cartes-pokemon/pokemon-coffret-nymphali-ex-30eme-anniversaire/p/261788"
+   ]
+  },
+  {
+   "nom": "Micromania",
+   "groupe": "A",
+   "fiches": [
+    "https://www.micromania.fr/p/coffret-dresseur-d-elite-pokemon-30-ans-162654.html"
+   ],
+   "accueil": "https://www.micromania.fr/"
+  },
+  {
+   "nom": "JouéClub",
+   "groupe": "A",
+   "fiches": [
+    "https://www.joueclub.fr/pokemon/pokemon-30eme-anniversaire-coffret-dresseur-d-elite-0196214144835.html"
+   ],
+   "accueil": "https://www.joueclub.fr/"
+  },
+  {
+   "nom": "E.Leclerc",
+   "groupe": "A",
+   "marketplace": true,
+   "fiches": [
+    "https://www.e.leclerc/fp/0196214144835",
+    "https://www.e.leclerc/fp/0196214155336"
+   ]
+  },
+  {
+   "nom": "King Jouet",
+   "groupe": "A",
+   "accueil": "https://www.king-jouet.com/"
+  },
+  {
+   "nom": "La Grande Récré",
+   "groupe": "A",
+   "accueil": "https://www.lagranderecre.fr/"
+  },
+  {
+   "nom": "Fnac",
+   "groupe": "A",
+   "marketplace": true,
+   "accueil": "https://www.fnac.com/"
+  },
+  {
+   "nom": "Cultura",
+   "groupe": "A",
+   "marketplace": true,
+   "accueil": "https://www.cultura.com/"
+  },
+  {
+   "nom": "Carrefour",
+   "groupe": "A",
+   "marketplace": true,
+   "accueil": "https://www.carrefour.fr/"
+  },
+  {
+   "nom": "Auchan",
+   "groupe": "A",
+   "marketplace": true,
+   "listes": [
+    "https://www.auchan.fr/recherche?text=pokemon%2030%20ans"
+   ],
+   "filtre": "/pr-C"
+  },
+  {
+   "nom": "BCD Jeux",
+   "groupe": "B",
+   "listes": [
+    "https://www.bcd-jeux.fr/511809-pokemon-tcg"
+   ],
+   "fiches": [
+    "https://www.bcd-jeux.fr/pokemon-tcg/39006-pokemon-anniversaire-30-ans-coffret-etb-dresseur-d-elite-pokemon-196214144835.html"
+   ]
+  },
+  {
+   "nom": "Philibert",
+   "groupe": "B",
+   "fiches": [
+    "https://www.philibertnet.com/fr/pokemon/181759-pokemon-30-ans-coffret-dresseur-d-elite-boite-descellee-196214144835.html",
+    "https://www.philibertnet.com/fr/pokemon/184748-pokemon-30-ans-coffret-ultra-premium-noctali-descelle-196214155398.html"
+   ],
+   "listes": [
+    "https://www.philibertnet.com/fr/212-pokemon"
+   ],
+   "bouton": "btn-add-to-cart[^>]*data-pid=\"ID\""
+  },
+  {
+   "nom": "Play-In",
+   "groupe": "B",
+   "fiches": [
+    "https://www.play-in.com/fr/produit/659644/coffret-collection-ultra-premium-pokemon-30-ans-journee-mentali-fr",
+    "https://www.play-in.com/fr/produit/659645/coffret-collection-ultra-premium-pokemon-30-ans-soiree-noctali-fr",
+    "https://www.play-in.com/fr/produit/659626/bundle-6-boosters-pokemon-30-ans-fr",
+    "https://www.play-in.com/fr/produit/659570/coffret-dresseur-d-elite-etb-pokemon-30-ans-fr",
+    "https://www.play-in.com/fr/produit/659629/mini-tin-pokemon-30-ans-jour-mentali-fr"
+   ]
+  },
+  {
+   "nom": "Yokaï Fusion",
+   "groupe": "B",
+   "woo": "https://www.yokaifusion.fr",
+   "listes": [
+    "https://www.yokaifusion.fr/index.php/categorie-produit/tcg-pokemon-30-ans/"
+   ]
+  },
+  {
+   "nom": "Lorenzone",
+   "groupe": "B",
+   "shopify": "https://lorenzone.fr/collections/coffret-pokemon"
+  },
+  {
+   "nom": "Blazing Tail",
+   "groupe": "B",
+   "listes": [
+    "https://www.blazingtail.fr/1323-upc-pokemon",
+    "https://www.blazingtail.fr/1319-etb-pokemon",
+    "https://www.blazingtail.fr/1320-tripack-pokemon"
+   ]
+  },
+  {
+   "nom": "Restock Collector",
+   "groupe": "C",
+   "comparateur": true,
+   "fiches": [
+    "https://restock-collector.com/pokemon/bundle/30e-anniversaire/",
+    "https://restock-collector.com/pokemon/etb/30e-anniversaire/",
+    "https://restock-collector.com/pokemon/tin/30e-anniversaire/",
+    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-collection-premium-metamorph/",
+    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-collection-poster/",
+    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-coffret-nymphali-ex/",
+    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-coffret-amphinobi-ex/",
+    "https://restock-collector.com/pokemon/tripack/me5-5-30-e-anniversaire/",
+    "https://restock-collector.com/pokemon/duopack/30e-anniversaire-duopack-evoli/",
+    "https://restock-collector.com/pokemon/pokebox/30e-anniversaire-pokebox-amphinobi-ex/",
+    "https://restock-collector.com/pokemon/etb/me04-chaos-ascendant/",
+    "https://restock-collector.com/pokemon/bundle/me04-chaos-ascendant/"
+   ],
+   "max_fiches": 12
+  },
+  {
+   "nom": "KingDultes",
+   "groupe": "A",
+   "shopify": "https://www.kingdultes.com/collections/tcg-pokemon"
+  },
+  {
+   "nom": "Cdiscount",
+   "groupe": "A",
+   "marketplace": true,
+   "listes": [
+    "https://www.cdiscount.com/juniors/r-coffret+pokemon+30+ans.html"
+   ]
+  },
+  {
+   "nom": "Dreamland",
+   "groupe": "A",
+   "pays": "BE",
+   "auto": "https://www.dreamland.be"
+  },
+  {
+   "nom": "Next Hobby",
+   "groupe": "D",
+   "auto": "https://nexthobby.fr"
+  },
+  {
+   "nom": "UltraJeux",
+   "groupe": "D",
+   "auto": "https://www.ultrajeux.com"
+  },
+  {
+   "nom": "Fairplay",
+   "groupe": "D",
+   "auto": "https://www.fairplay-jeux.com"
+  },
+  {
+   "nom": "Snooop",
+   "groupe": "D",
+   "auto": "https://snooop.gg"
+  },
+  {
+   "nom": "Maniatcg",
+   "groupe": "D",
+   "auto": "https://maniatcg.com"
+  },
+  {
+   "nom": "Odyssée des Coccinelles",
+   "groupe": "D",
+   "auto": "https://lodysseedescoccinelles.com"
+  },
+  {
+   "nom": "Ludik",
+   "groupe": "D",
+   "auto": "https://boutique-ludik.fr"
+  },
+  {
+   "nom": "La Geekerie",
+   "groupe": "D",
+   "auto": "https://la-geekerie.fr"
+  },
+  {
+   "nom": "GoRetroGaming",
+   "groupe": "D",
+   "auto": "https://www.goretrogaming.com"
+  },
+  {
+   "nom": "Loufoque",
+   "groupe": "D",
+   "auto": "https://shop.loufoque.fr"
+  },
+  {
+   "nom": "Hikaru",
+   "groupe": "D",
+   "auto": "https://hikarudistribution.com"
+  },
+  {
+   "nom": "TCG Sphère",
+   "groupe": "D",
+   "auto": "https://tcgsphere.fr"
+  },
+  {
+   "nom": "Boostrclub",
+   "groupe": "D",
+   "auto": "https://boostrclub.com"
+  },
+  {
+   "nom": "Neyzer TCG",
+   "groupe": "D",
+   "auto": "https://neyzertcg.com"
+  },
+  {
+   "nom": "Magical Store",
+   "groupe": "D",
+   "auto": "https://magicalstore.fr"
+  },
+  {
+   "nom": "Mega World TCG",
+   "groupe": "D",
+   "auto": "https://megaworldtcg.com"
+  },
+  {
+   "nom": "Dés Masqués",
+   "groupe": "D",
+   "auto": "https://www.lesdesmaskes.fr"
+  },
+  {
+   "nom": "VintiCards",
+   "groupe": "D",
+   "auto": "https://vinticards.fr"
+  },
+  {
+   "nom": "Collect Avenue",
+   "groupe": "D",
+   "auto": "https://collect-avenue.com"
+  },
+  {
+   "nom": "TCG Speed",
+   "groupe": "D",
+   "auto": "https://tcgspeed.com"
+  },
+  {
+   "nom": "Dracau Games",
+   "groupe": "D",
+   "auto": "https://www.dracaugames.com"
+  },
+  {
+   "nom": "Silph TCG",
+   "groupe": "D",
+   "auto": "https://silphtcg.fr"
+  },
+  {
+   "nom": "Coollectors",
+   "groupe": "D",
+   "auto": "https://coollectors.fr"
+  },
+  {
+   "nom": "Kantokorner",
+   "groupe": "D",
+   "auto": "https://kantokorner.fr"
+  },
+  {
+   "nom": "Hobby House",
+   "groupe": "D",
+   "auto": "https://hobbyhouse.fr"
+  },
+  {
+   "nom": "Esprit Pop Shop",
+   "groupe": "D",
+   "auto": "https://espritpopshop.fr"
+  },
+  {
+   "nom": "GM Cards",
+   "groupe": "D",
+   "auto": "https://gmcardsandtoys.com"
+  },
+  {
+   "nom": "Kairyu",
+   "groupe": "D",
+   "auto": "https://kairyu.fr"
+  },
+  {
+   "nom": "Kamegeek",
+   "groupe": "D",
+   "auto": "https://kamegeek.fr"
+  },
+  {
+   "nom": "La Carte Rare",
+   "groupe": "D",
+   "auto": "https://lacarterare.com"
+  },
+  {
+   "nom": "Pokemagic",
+   "groupe": "D",
+   "auto": "https://pokemagic.fr"
+  },
+  {
+   "nom": "Pokemael",
+   "groupe": "D",
+   "auto": "https://pokemael.com"
+  },
+  {
+   "nom": "PokeZenith",
+   "groupe": "D",
+   "auto": "https://www.pokezenith.com"
+  },
+  {
+   "nom": "Mon Pokestore",
+   "groupe": "D",
+   "auto": "https://www.monpokestore.fr"
+  },
+  {
+   "nom": "Poke-Geek",
+   "groupe": "D",
+   "auto": "https://www.poke-geek.fr"
+  },
+  {
+   "nom": "Arakemon",
+   "groupe": "D",
+   "auto": "https://www.arakemon.com"
+  },
+  {
+   "nom": "Atmos Arena",
+   "groupe": "D",
+   "auto": "https://www.atmos-arena.com"
+  },
+  {
+   "nom": "Ecardstore",
+   "groupe": "D",
+   "auto": "https://ecardstore.fr"
+  },
+  {
+   "nom": "Games Avenue",
+   "groupe": "D",
+   "auto": "https://gamesavenue.fr"
+  },
+  {
+   "nom": "Ash TCG",
+   "groupe": "D",
+   "auto": "https://ash-tcg.com"
+  },
+  {
+   "nom": "Pokedream",
+   "groupe": "D",
+   "auto": "https://pokedream.fr"
+  },
+  {
+   "nom": "Empire TCG",
+   "groupe": "D",
+   "auto": "https://lempire-tcg.fr"
+  },
+  {
+   "nom": "Leman TCG",
+   "groupe": "D",
+   "auto": "https://lemantcg.fr"
+  },
+  {
+   "nom": "Sinya TCG",
+   "groupe": "D",
+   "auto": "https://www.sinyatcg.fr"
+  },
+  {
+   "nom": "Shop TCG",
+   "groupe": "D",
+   "auto": "https://www.shop-tcg.fr"
+  },
+  {
+   "nom": "Pikastore",
+   "groupe": "D",
+   "auto": "https://www.pikastore.fr"
+  },
+  {
+   "nom": "Le Pion",
+   "groupe": "D",
+   "auto": "https://www.lepion.com"
+  },
+  {
+   "nom": "Vegastore",
+   "groupe": "D",
+   "auto": "https://www.vegastore.fr"
+  },
+  {
+   "nom": "Yukistore",
+   "groupe": "D",
+   "auto": "https://www.yukistore.fr"
+  },
+  {
+   "nom": "Coin des Barons",
+   "groupe": "D",
+   "auto": "https://lecoindesbarons.com"
+  },
+  {
+   "nom": "VCollect",
+   "groupe": "D",
+   "auto": "https://vcollect.fr"
+  },
+  {
+   "nom": "HamaCards",
+   "groupe": "D",
+   "auto": "https://www.hamacards.com"
+  },
+  {
+   "nom": "Pokemoncarte",
+   "groupe": "D",
+   "auto": "https://www.pokemoncarte.com"
+  },
+  {
+   "nom": "Ludum",
+   "groupe": "D",
+   "auto": "https://www.ludum.fr"
+  },
+  {
+   "nom": "Outpost Brussels",
+   "groupe": "D",
+   "auto": "https://outpostbrussels.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Playix",
+   "groupe": "D",
+   "auto": "https://playix.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Strategy Games",
+   "groupe": "D",
+   "auto": "https://strategygames.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Susume",
+   "groupe": "D",
+   "auto": "https://susume.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Lux TCG",
+   "groupe": "D",
+   "auto": "https://luxtcg.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Za Warudo",
+   "groupe": "D",
+   "auto": "https://zawarudo.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Keytwo",
+   "groupe": "D",
+   "auto": "https://keytwo.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Chococards",
+   "groupe": "D",
+   "auto": "https://chococards.be",
+   "pays": "BE"
+  },
+  {
+   "nom": "Le Réservoir",
+   "groupe": "D",
+   "auto": "https://www.lereservoir.lu",
+   "pays": "LU"
+  },
+  {
+   "nom": "LuxCards",
+   "groupe": "D",
+   "auto": "https://luxcards.lu",
+   "pays": "LU"
+  },
+  {
+   "nom": "Swiss Pokéshop",
+   "groupe": "D",
+   "auto": "https://swiss-pokeshop.ch",
+   "pays": "CH",
+   "devise": "CHF"
+  },
+  {
+   "nom": "Laschocards",
+   "groupe": "D",
+   "auto": "https://laschocards.ch",
+   "pays": "CH",
+   "devise": "CHF"
+  },
+  {
+   "nom": "CardTreasure",
+   "groupe": "D",
+   "auto": "https://cardtreasure.ch",
+   "pays": "CH",
+   "devise": "CHF"
+  },
+  {
+   "nom": "Taverne du Jeu",
+   "groupe": "D",
+   "auto": "https://www.latavernedujeu.ch",
+   "pays": "CH",
+   "devise": "CHF"
+  },
+  {
+   "nom": "Balibu",
+   "groupe": "D",
+   "auto": "https://www.balibu.ch",
+   "pays": "CH",
+   "devise": "CHF"
+  },
+  {
+   "nom": "Edujeu",
+   "groupe": "D",
+   "auto": "https://edujeu.ch",
+   "pays": "CH",
+   "devise": "CHF"
+  }
+ ],
+ "rumeurs": [
+  {
+   "nom": "Restocks en direct (Restock Collector)",
+   "url": "https://restock-collector.com/feed/restocks/",
+   "deals": true
+  },
+  {
+   "nom": "Dealabs",
+   "url": "https://www.dealabs.com/rss/groupe/pokemon",
+   "deals": true
+  },
+  {
+   "nom": "TouteslesBox",
+   "url": "https://touteslesbox.fr/feed/"
+  }
+ ],
+ "series": {
+  "151": "151",
+  "evolutions prismatiques": "Évolutions Prismatiques",
+  "evolution prismatique": "Évolutions Prismatiques",
+  "prismatic evolutions": "Évolutions Prismatiques",
+  "chaos ascendant": "Chaos Ascendant",
+  "chaos rising": "Chaos Ascendant",
+  "heros transcendants": "Héros Transcendants",
+  "rivalites destinees": "Rivalités Destinées"
+ }
 }
