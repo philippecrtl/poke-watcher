@@ -3,7 +3,7 @@
 - Bot, alertes, commandes Telegram, flux de rumeurs, rapport par boutique, tests hors ligne
 - Testé depuis GitHub Actions le 22/12 : voir RAPPORT.md sur la branche `etat` pour l'état à jour
 ## En cours
-- TELEGRAM_TOKEN ajouté ; reste TELEGRAM_CHAT_ID (le bot envoie l’identifiant tant qu’il manque)
+- Telegram relié le 22/12. Vérifier que les passages programmés se déclenchent seuls
 ## Constats
 - Bloquent les serveurs GitHub : Fnac, Cultura, King Jouet, Carrefour, Play-In (403), Smyths et Micromania (page anti-robot), JouéClub et La Grande Récré (page vide). On ne contourne pas ; relais : Dealabs, TouteslesBox, Restock Collector.
 - Auchan : seules les fiches `/pr-C…` sont suivies (constaté sur une fiche vendue par Auchan ; les autres semblent venir de vendeurs tiers)
