@@ -10,7 +10,7 @@ UA = "poke-watcher/1.0 (veille personnelle de stock)"
 PARIS = ZoneInfo("Europe/Paris")
 MAX_FICHES, PAUSE, BUDGET = 6, 1.0, 26      # par boutique et par passage
 CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")))
-DRAPEAU = {"BE": "🇧🇪", "LU": "🇱🇺", "CH": "🇨🇭"}
+DRAPEAU = {"BE": "🇧🇪", "LU": "🇱🇺", "CH": "🇨🇭", "NL": "🇳🇱", "DE": "🇩🇪", "IT": "🇮🇹", "ES": "🇪🇸", "PT": "🇵🇹", "UE": "🇪🇺"}
 CHF = [1.07]                                # repli ; remplacé chaque jour par le taux de la BCE
 
 
@@ -30,10 +30,10 @@ def a_mot(texte, mot):
 def classer(titre):
     """Renvoie la règle du produit, ou None s'il ne nous intéresse pas."""
     t = norm(titre)
-    if re.search(r"[🇨🇯🇰][🇳🇵🇷]|\b\d{3} ?/ ?\d{3}\b", titre): return None      # versions asiatiques, cartes à l'unité
+    if re.search(r"🇨🇳|🇯🇵|🇰🇷|🇩🇪|🇮🇹|🇪🇸|\b\d{3} ?/ ?\d{3}\b|[\[(](?:DE|GER|IT|ITA|ES|ESP|SPA|NL|PT|JP|JPN|KR|KOR|CN|CHN)[\])]", titre): return None      # autres langues, cartes à l'unité
     if "pokemon" not in t or any(a_mot(t, m) for m in CFG["exclure"]):
         return None
-    trente = re.search(r"\b30 ?(ans|e|eme|th)\b", t) is not None
+    trente = re.search(r"\b30 ?(ans|e|eme|th|o|anniversary|aniversario|anniversario)\b", t) is not None
     for p in CFG["produits"]:
         if p["serie"] == "30 ans" and not trente: continue
         if p["serie"] == "recherchee" and not any(a_mot(t, s) for s in CFG["series"]): continue
@@ -471,6 +471,7 @@ def traiter(etat, b, offres, maintenant):
         if not p or o["stock"] is None: continue
         nom = libelle(p, titre + " " + o["url"].replace("-", " "))
         if o["prix"] and (o.get("devise") or b.get("devise")) == "CHF": o = {**o, "prix": round(o["prix"] * CHF[0], 2)}
+        if (o.get("devise") or "EUR") not in ("EUR", "CHF"): continue
         s = suivis.setdefault(o["url"], {"alerte": 0, "dispo": False})
         # Un prix sous la moitié du retail est presque toujours une erreur de lecture ou une arnaque.
         bon = bool(o["stock"] and o["prix"] and (p["retail"] or 0) * 0.5 <= o["prix"] <= seuil(etat, p))
@@ -479,9 +480,10 @@ def traiter(etat, b, offres, maintenant):
         if not bon: s["dispo"] = False; continue
         vend = o.get("vendeur")
         if b.get("marketplace") and vend and norm(b["nom"]).split()[-1] not in norm(vend): s["bon"] = False; continue
-        anglais = re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|ascended heroes|black bolt|white flare|prismatic)\b", norm(o["titre"])) is not None
+        anglais = re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|ingles|inglese|englisch|engels|eng|30th anniversary|ascended heroes|black bolt|white flare|prismatic)\b", norm(o["titre"])) is not None
         infos = [DRAPEAU.get(b.get("pays"), ""), "anglais ?" if anglais else "",
                  "" if not b.get("pays") else "livre en France" if b.get("livre_fr") else "livraison France à confirmer",
+                 "précommande" if re.search(r"pre ?order|vorbestell|reserva|preventa|precommande", norm(o["titre"] + " " + o["url"])) and o["dispo"] not in ("preorder", "presale") else "",
                  {"preorder": "précommande", "presale": "précommande", "instoreonly": "en magasin seulement"}.get(o["dispo"], ""),
                  "via comparateur, à vérifier" if b.get("comparateur") else "", "marketplace : vérifie le vendeur" if b.get("marketplace") and not vend else ""]
         s["infos"] = "".join(f" · {x}" for x in infos if x)

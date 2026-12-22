@@ -17,3 +17,4 @@
 - Rythme : toutes les 5 min (15 min la nuit) ; petites boutiques toutes les 14 min au plus, pause de 20 min après un HTTP 429
 - Livraison en France exigée : boutiques suisses retirées ; livraison confirmée chez Outpost, Lux TCG, Chococards, Susume, Playix, LuxCards, Keytwo ; à confirmer chez Za Warudo, Strategy Games, Le Réservoir
 - Français et anglais ont le même rang
+- Europe : 13 boutiques vendant de l'anglais (NL, DE, IT, ES, PT, BE) ajoutées le 22/12 ; livraison en France à confirmer pour TBH Store, Fantasia Cards, Senpai, Psydeck, Card Horizon, TCGshop.eu

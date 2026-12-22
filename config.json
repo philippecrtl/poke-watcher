@@ -22,7 +22,8 @@
     "dresseur delite",
     "dresseur elite",
     "etb",
-    "elite trainer"
+    "elite trainer",
+    "entrenador de elite"
    ],
    "serie": "30 ans",
    "retail": 55.99
@@ -187,7 +188,8 @@
     "dresseur delite",
     "dresseur elite",
     "etb",
-    "elite trainer"
+    "elite trainer",
+    "entrenador de elite"
    ],
    "serie": "recherchee",
    "retail": 59.99
@@ -310,7 +312,18 @@
   "premiers partenaires",
   "collect 151",
   "battle figure",
-  "multipack"
+  "multipack",
+  "deutsch",
+  "deutsche",
+  "german",
+  "top trainer",
+  "italiano",
+  "italian",
+  "espanol",
+  "castellano",
+  "spanish",
+  "portugues",
+  "nederlands"
  ],
  "boutiques": [
   {
@@ -810,6 +823,91 @@
    "auto": "https://luxcards.lu",
    "pays": "LU",
    "livre_fr": true
+  },
+  {
+   "nom": "Beam Card Shop",
+   "groupe": "D",
+   "auto": "https://beamcardshop.com",
+   "pays": "NL",
+   "livre_fr": true
+  },
+  {
+   "nom": "Pikamon",
+   "groupe": "D",
+   "auto": "https://pikamon.eu",
+   "pays": "NL",
+   "livre_fr": true
+  },
+  {
+   "nom": "PlayingCardShop",
+   "groupe": "D",
+   "auto": "https://www.playingcardshop.eu",
+   "pays": "NL",
+   "livre_fr": true
+  },
+  {
+   "nom": "TBH Store",
+   "groupe": "D",
+   "auto": "https://tbhstore.eu",
+   "pays": "NL"
+  },
+  {
+   "nom": "Takara Toys",
+   "groupe": "D",
+   "auto": "https://takaratoys.de",
+   "pays": "DE",
+   "livre_fr": true
+  },
+  {
+   "nom": "Bodinos",
+   "groupe": "D",
+   "auto": "https://bodinos.com",
+   "pays": "DE",
+   "livre_fr": true
+  },
+  {
+   "nom": "Fantasia Cards",
+   "groupe": "D",
+   "auto": "https://fantasiacards.de",
+   "pays": "DE"
+  },
+  {
+   "nom": "TCG Market",
+   "groupe": "D",
+   "auto": "https://www.tcg-market.it",
+   "pays": "IT",
+   "livre_fr": true
+  },
+  {
+   "nom": "Senpai Mangashop",
+   "groupe": "D",
+   "auto": "https://senpaimangashop.com",
+   "pays": "IT"
+  },
+  {
+   "nom": "CardCrack",
+   "groupe": "D",
+   "auto": "https://cardcrack.com",
+   "pays": "ES",
+   "livre_fr": true
+  },
+  {
+   "nom": "Psydeck",
+   "groupe": "D",
+   "auto": "https://psydeck.com",
+   "pays": "PT"
+  },
+  {
+   "nom": "Card Horizon",
+   "groupe": "D",
+   "auto": "https://www.cardhorizon.com",
+   "pays": "UE"
+  },
+  {
+   "nom": "TCGshop.eu",
+   "groupe": "D",
+   "auto": "https://tcgshop.eu",
+   "pays": "BE"
   }
  ],
  "rumeurs": [

@@ -120,4 +120,11 @@ class T(unittest.TestCase):
         self.assertEqual((s("Pokémon ETB 30 ans"), s("Pokémon UPC 30 ans"), s("Pokémon Bundle 30 ans")), (92.38, 367.98, 39.59))
         self.assertIn("Exemples", poke.regler_seuil(etat, ["blabla", "10"])); self.assertIn("Exemples", poke.regler_seuil(etat, []))
 
+    def test_europe(self):
+        c = lambda t: (poke.classer(t) or {}).get("type")
+        self.assertEqual(c("Pokemon TCG: 30 Aniversario - Caja de Entrenador de Élite (Ingles)"), "ETB 30 ans")
+        self.assertEqual(c("Pokemon - 30th Celebration - Elite Trainer Box [ENG] (Vorbestellung)"), "ETB 30 ans")
+        for t in ("Pokemon 30th Celebration Top Trainer Box Deutsch", "Pokemon 30th Celebration Elite Trainer Box [ITA]", "Pokémon ETB 30 ans 🇩🇪"): self.assertIsNone(c(t), t)
+        self.assertEqual(c("Booster Pokémon Flamme Blanche 🇫🇷"), "Booster")
+
 if __name__ == "__main__": unittest.main()
