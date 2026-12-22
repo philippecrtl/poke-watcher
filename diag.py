@@ -1,6 +1,6 @@
 import json,os,poke,urllib.parse
 os.makedirs("/tmp/d",exist_ok=True); idx=[]
-urls=["https://www.bcd-jeux.fr/511809-pokemon-tcg","https://www.philibertnet.com/fr/212-pokemon","https://www.blazingtail.fr/1323-upc-pokemon","https://restock-collector.com/pokemon/etb/30e-anniversaire/","https://cardz.gg/pokemon/serie/30e-anniversaire","https://www.auchan.fr/recherche?text=pokemon%2030%20ans","https://www.dealabs.com/rss/groupe/pokemon","https://www.dealabs.com/groupe/pokemon","https://news.google.com/rss/search?q=pokemon+30+ans+restock&hl=fr&gl=FR&ceid=FR:fr","https://touteslesbox.fr/feed/","https://maptcg.com/pokemon-30-ans"]
+urls=["https://www.auchan.fr/pokemon-coffret-cartes-pokemon-aventure-a-paldea/pr-C1782973","https://restock-collector.com/pokemon/bundle/30e-anniversaire/"]
 mem={}
 for i,u in enumerate(urls):
     c=poke.Client(mem)
