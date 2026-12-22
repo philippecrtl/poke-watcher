@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """poke-watcher : surveille des fiches produits Pokémon et alerte sur Telegram.
 Ne contourne aucune protection : robots.txt respecté, pause d'une heure si un site bloque."""
-import concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys, time
+import concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys, threading, time
 import unicodedata, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -86,6 +86,9 @@ def regles_robots(txt):
     return groupes.get("poke-watcher", groupes.get("*", []))[:400]
 
 
+SHOPIFY, SHOPIFY_PAR_TOUR, ECART_SHOPIFY = threading.Lock(), 11, 0.6
+
+
 class Client:
     """Un client par boutique : robots.txt, pause entre requêtes, budget de temps."""
     def __init__(self, mem):
@@ -112,6 +115,8 @@ class Client:
     def get(self, url):
         if self.reste() < 3: raise TimeoutError("budget de temps dépassé")
         if not self.robots(url): raise Interdit("robots.txt")
+        if re.search(r"/(products|collections)\.json", url):   # limite commune à toutes les boutiques Shopify
+            with SHOPIFY: time.sleep(ECART_SHOPIFY)
         time.sleep(PAUSE)
         return http(url, timeout=max(3, min(10, self.reste())))
 
@@ -230,7 +235,7 @@ def api_shopify(cl, coll):
 def api_auto(cl, b, mem):
     """Reconnaît la plateforme de la boutique (Shopify, WooCommerce, autre) puis lit son catalogue."""
     base = b["auto"]
-    if time.time() - mem.get("plateforme_t", 0) > 86400 or mem.get("series_v") != [2] + sorted(CFG["series"]):
+    if time.time() - mem.get("plateforme_t", 0) > 86400 or mem.get("series_v") != [3] + sorted(CFG["series"]):
         mem["plateforme"], mem["collections"] = "liens", []
         try:
             cols = json.loads(cl.get(base + "/collections.json?limit=250"))["collections"]
@@ -239,12 +244,12 @@ def api_auto(cl, b, mem):
                 n = norm(x["title"] + " " + x["handle"])
                 if re.search(r"japon|coree|korea|chin|one piece|lorcana|magic|yu gi|accessoire", n): return 9
                 return next((i for i, m in enumerate((r"\b30 ?(ans|e|eme|th)|anniversaire", r"\b151\b|prismati|transcendant|foudre noire|flammes? blanche", r"pokemon.*(scell|coffret|etb)|^etb|coffret", r"pokemon")) if re.search(m, n)), 9)
-            mem["collections"] = [x["handle"] for x in sorted(cols, key=rang) if rang(x) < 9][:8] or ["all"]
+            mem["collections"] = [x["handle"] for x in sorted(cols, key=rang) if rang(x) < 9][:5] or ["all"]
         except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError):
             try:
                 if api_woo(cl, base) is not None: mem["plateforme"] = "woo"
             except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError): pass
-        mem["plateforme_t"], mem["series_v"] = time.time(), [2] + sorted(CFG["series"])
+        mem["plateforme_t"], mem["series_v"] = time.time(), [3] + sorted(CFG["series"])
     if mem["plateforme"] == "woo": return api_woo(cl, base)
     if mem["plateforme"] == "shopify":
         vues = {}
@@ -559,10 +564,12 @@ def main(dossier):
     flux = {s["nom"]: rumeurs(etat, s, dt.datetime.now(PARIS).strftime("%H:%M")) for s in CFG["rumeurs"]}
     mems = etat.setdefault("mem", {})
     if etat.get("top_v") != CFG.get("top_v"): etat["top_v"], etat["top_demande"], etat["offres"] = CFG.get("top_v"), True, {}
-    if etat.get("top_demande"):                  # classement demandé : on relit toutes les boutiques
-        for m in mems.values(): m["visite"] = 0
+    # Shopify bloque les lectures en rafale : quelques boutiques par tour, les plus anciennes d'abord.
+    shop = [b for b in CFG["boutiques"] if b.get("auto") and mems.get(b["nom"], {}).get("plateforme") == "shopify" and mems[b["nom"]].get("reprise", 0) < time.time()]
+    shop.sort(key=lambda b: mems[b["nom"]].get("visite", 0))
+    plus_tard = {b["nom"] for b in shop[SHOPIFY_PAR_TOUR:]}
     with cf.ThreadPoolExecutor(15) as ex:
-        taches = {ex.submit(visiter, b, mems.setdefault(b["nom"], {})): b for b in CFG["boutiques"]}
+        taches = {ex.submit(visiter, b, mems.setdefault(b["nom"], {})): b for b in CFG["boutiques"] if b["nom"] not in plus_tard}
         for t in cf.as_completed(taches):
             b = taches[t]
             maintenant = dt.datetime.now(PARIS).strftime("%d/%m %H:%M:%S")

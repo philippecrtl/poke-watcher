@@ -2,6 +2,7 @@ import os, sys, time, unittest
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import poke
+poke.ECART_SHOPIFY = 0
 
 LD = '<title>x</title><script type="application/ld+json">{"@type":"Product","name":"Pokémon 30ᵉ Anniversaire : Coffret Dresseur d’élite","offers":{"price":"55,99","availability":"https://schema.org/%s","seller":{"name":"%s"}}}</script>'
 B = {"nom": "Test"}
