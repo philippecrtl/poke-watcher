@@ -230,7 +230,7 @@ def api_shopify(cl, coll):
 def api_auto(cl, b, mem):
     """Reconnaît la plateforme de la boutique (Shopify, WooCommerce, autre) puis lit son catalogue."""
     base = b["auto"]
-    if time.time() - mem.get("plateforme_t", 0) > 86400 or mem.get("series_v") != sorted(CFG["series"]):
+    if time.time() - mem.get("plateforme_t", 0) > 86400 or mem.get("series_v") != [2] + sorted(CFG["series"]):
         mem["plateforme"], mem["collections"] = "liens", []
         try:
             cols = json.loads(cl.get(base + "/collections.json?limit=250"))["collections"]
@@ -239,12 +239,12 @@ def api_auto(cl, b, mem):
                 n = norm(x["title"] + " " + x["handle"])
                 if re.search(r"japon|coree|korea|chin|one piece|lorcana|magic|yu gi|accessoire", n): return 9
                 return next((i for i, m in enumerate((r"\b30 ?(ans|e|eme|th)|anniversaire", r"\b151\b|prismati|transcendant|foudre noire|flammes? blanche", r"pokemon.*(scell|coffret|etb)|^etb|coffret", r"pokemon")) if re.search(m, n)), 9)
-            mem["collections"] = [x["handle"] for x in sorted(cols, key=rang) if rang(x) < 9][:4] or ["all"]
+            mem["collections"] = [x["handle"] for x in sorted(cols, key=rang) if rang(x) < 9][:8] or ["all"]
         except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError):
             try:
                 if api_woo(cl, base) is not None: mem["plateforme"] = "woo"
             except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError): pass
-        mem["plateforme_t"], mem["series_v"] = time.time(), sorted(CFG["series"])
+        mem["plateforme_t"], mem["series_v"] = time.time(), [2] + sorted(CFG["series"])
     if mem["plateforme"] == "woo": return api_woo(cl, base)
     if mem["plateforme"] == "shopify":
         vues = {}
