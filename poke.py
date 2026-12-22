@@ -418,12 +418,11 @@ def lire_taux():
 BONUS = {"upc": 40, "etb": 30, "bundle": 25, "figurine": 15, "metamorph": 15, "eaux": 25, "display": 15, "classeur": 10, "booster": -25, "duopack": -10}
 
 
-def interet(o, p, b, nom, anglais):
+def interet(o, p, b, nom):
     """Plus c'est haut, mieux c'est : écart au retail, puis type, série, langue et fiabilité."""
     n = BONUS.get(famille(p), 0) - ((o["prix"] / p["retail"] - 1) * 100 if p["retail"] else 20)
     if re.search(r"30 ans|151|Prismatiques|Transcendants|Foudre|Flamme", nom): n += 15
-    if anglais: n -= 12
-    if b.get("pays") == "CH": n -= 12
+    if b.get("pays") and not b.get("livre_fr"): n -= 10
     if b.get("comparateur"): n -= 8
     return round(n, 1)
 
@@ -477,11 +476,12 @@ def traiter(etat, b, offres, maintenant):
         if b.get("marketplace") and vend and norm(b["nom"]).split()[-1] not in norm(vend): s["bon"] = False; continue
         anglais = re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|ascended heroes|black bolt|white flare|prismatic)\b", norm(o["titre"])) is not None
         infos = [DRAPEAU.get(b.get("pays"), ""), "anglais ?" if anglais else "",
+                 "" if not b.get("pays") else "livre en France" if b.get("livre_fr") else "livraison France à confirmer",
                  {"preorder": "précommande", "presale": "précommande", "instoreonly": "en magasin seulement"}.get(o["dispo"], ""),
                  "via comparateur, à vérifier" if b.get("comparateur") else "", "marketplace : vérifie le vendeur" if b.get("marketplace") and not vend else ""]
         s["infos"] = "".join(f" · {x}" for x in infos if x)
         s["ecart"] = f"{(o['prix'] / p['retail'] - 1) * 100:+.0f} % / retail" if p["retail"] else "prix conseillé inconnu"
-        s["score"] = interet(o, p, b, nom, anglais)
+        s["score"] = interet(o, p, b, nom)
         if s["dispo"] or time.time() - s["alerte"] < 1800 or etat.get("pause"): continue
         FILE.append((o["url"], s))
 

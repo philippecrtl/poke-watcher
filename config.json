@@ -474,12 +474,6 @@
    ]
   },
   {
-   "nom": "Dreamland",
-   "groupe": "A",
-   "pays": "BE",
-   "auto": "https://www.dreamland.be"
-  },
-  {
    "nom": "Next Hobby",
    "groupe": "D",
    "auto": "https://nexthobby.fr"
@@ -753,13 +747,15 @@
    "nom": "Outpost Brussels",
    "groupe": "D",
    "auto": "https://outpostbrussels.be",
-   "pays": "BE"
+   "pays": "BE",
+   "livre_fr": true
   },
   {
    "nom": "Playix",
    "groupe": "D",
    "auto": "https://playix.be",
-   "pays": "BE"
+   "pays": "BE",
+   "livre_fr": true
   },
   {
    "nom": "Strategy Games",
@@ -771,13 +767,15 @@
    "nom": "Susume",
    "groupe": "D",
    "auto": "https://susume.be",
-   "pays": "BE"
+   "pays": "BE",
+   "livre_fr": true
   },
   {
    "nom": "Lux TCG",
    "groupe": "D",
    "auto": "https://luxtcg.be",
-   "pays": "BE"
+   "pays": "BE",
+   "livre_fr": true
   },
   {
    "nom": "Za Warudo",
@@ -789,14 +787,16 @@
    "nom": "Keytwo",
    "groupe": "D",
    "auto": "https://keytwo.be",
-   "pays": "BE"
+   "pays": "BE",
+   "livre_fr": true
   },
   {
    "nom": "Chococards",
    "groupe": "D",
    "auto": "https://chococards.be",
    "pays": "BE",
-   "magasin_30ans": true
+   "magasin_30ans": true,
+   "livre_fr": true
   },
   {
    "nom": "Le Réservoir",
@@ -808,49 +808,8 @@
    "nom": "LuxCards",
    "groupe": "D",
    "auto": "https://luxcards.lu",
-   "pays": "LU"
-  },
-  {
-   "nom": "Swiss Pokéshop",
-   "groupe": "D",
-   "auto": "https://swiss-pokeshop.ch",
-   "pays": "CH",
-   "devise": "CHF"
-  },
-  {
-   "nom": "Laschocards",
-   "groupe": "D",
-   "auto": "https://laschocards.ch",
-   "pays": "CH",
-   "devise": "CHF"
-  },
-  {
-   "nom": "CardTreasure",
-   "groupe": "D",
-   "auto": "https://cardtreasure.ch",
-   "pays": "CH",
-   "devise": "CHF"
-  },
-  {
-   "nom": "Taverne du Jeu",
-   "groupe": "D",
-   "auto": "https://www.latavernedujeu.ch",
-   "pays": "CH",
-   "devise": "CHF"
-  },
-  {
-   "nom": "Balibu",
-   "groupe": "D",
-   "auto": "https://www.balibu.ch",
-   "pays": "CH",
-   "devise": "CHF"
-  },
-  {
-   "nom": "Edujeu",
-   "groupe": "D",
-   "auto": "https://edujeu.ch",
-   "pays": "CH",
-   "devise": "CHF"
+   "pays": "LU",
+   "livre_fr": true
   }
  ],
  "rumeurs": [

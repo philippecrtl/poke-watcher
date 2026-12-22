@@ -15,3 +15,5 @@
 ## À savoir
 - Passages programmés de GitHub : aucun déclenché en 1 h 30 le 22/12. `boucle.sh` tourne environ 5 h 20 puis se relance seul, jusqu'au 31/01/2027, seulement si le dépôt est public
 - Rythme : toutes les 5 min (15 min la nuit) ; petites boutiques toutes les 14 min au plus, pause de 20 min après un HTTP 429
+- Livraison en France exigée : boutiques suisses retirées ; livraison confirmée chez Outpost, Lux TCG, Chococards, Susume, Playix, LuxCards, Keytwo ; à confirmer chez Za Warudo, Strategy Games, Le Réservoir
+- Français et anglais ont le même rang
