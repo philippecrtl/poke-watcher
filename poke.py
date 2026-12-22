@@ -469,6 +469,7 @@ def traiter(etat, b, offres, maintenant):
         titre = o["titre"] if "pokemon" in norm(o["titre"]) or not b.get("auto") else "Pokémon " + o["titre"]
         p = classer(titre) or not b.get("auto") and classer("pokemon " + urllib.parse.unquote(urllib.parse.urlsplit(o["url"]).path))
         if not p or o["stock"] is None: continue
+        if any(a_mot(norm(o["url"].rstrip("/").rsplit("/", 1)[-1]), m) for m in CFG["exclure"]): continue   # la langue n'est parfois que dans l'adresse
         nom = libelle(p, titre + " " + o["url"].replace("-", " "))
         if o["prix"] and (o.get("devise") or b.get("devise")) == "CHF": o = {**o, "prix": round(o["prix"] * CHF[0], 2)}
         if (o.get("devise") or "EUR") not in ("EUR", "CHF"): continue
@@ -561,6 +562,7 @@ def main(dossier):
     commandes(etat)
     lire_taux()
     noms = {b["nom"] for b in CFG["boutiques"]}
+    etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if not any(a_mot(norm(u.rstrip("/").rsplit("/", 1)[-1] + " " + o.get("titre", "")), m) for m in CFG["exclure"])}
     etat["sante"] = {n: s for n, s in etat.get("sante", {}).items() if n in noms}
     # Les rumeurs d'abord : c'est la source la plus rapide.
     flux = {s["nom"]: rumeurs(etat, s, dt.datetime.now(PARIS).strftime("%H:%M")) for s in CFG["rumeurs"]}
