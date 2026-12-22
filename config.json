@@ -339,7 +339,23 @@
   "ita",
   "protector",
   "acrylic",
-  "pet"
+  "pet",
+  "indonesien",
+  "indonesienne",
+  "indonesian",
+  "indonesia",
+  "thai",
+  "thailandais",
+  "thailande",
+  "coin",
+  "piece",
+  "jeton",
+  "deck box",
+  "deckbox",
+  "dice",
+  "carte promo",
+  "promo card",
+  "single"
  ],
  "boutiques": [
   {
@@ -626,7 +642,8 @@
   {
    "nom": "Kamegeek",
    "groupe": "D",
-   "auto": "https://kamegeek.fr"
+   "auto": "https://kamegeek.fr",
+   "verif": true
   },
   {
    "nom": "La Carte Rare",

@@ -236,6 +236,8 @@ def api_woo(cl, base):
         for p in json.loads(cl.get(url)):
             px = p.get("prices") or {}
             val = prix(px.get("price"))
+            fourchette = px.get("price_range") or {}      # options 10, 15 ou 30 boosters : seul le prix le plus haut est sûr d'être celui du display entier
+            if fourchette.get("max_amount") and re.search(r"display|\b(20|30|36) boosters", norm(p["name"])): val = prix(fourchette["max_amount"])
             offres.append({"titre": p["name"], "url": p["permalink"], "stock": bool(p.get("is_in_stock")), "dispo": "",
                            "prix": val / 10 ** int(px.get("currency_minor_unit", 2)) if val is not None else None, "vendeur": None,
                            "devise": px.get("currency_code")})
@@ -583,7 +585,8 @@ def traiter(etat, b, offres, maintenant):
         if (o.get("devise") or "EUR") not in ("EUR", "CHF"): continue
         s = suivis.setdefault(o["url"], {"alerte": 0, "dispo": False})
         # Un prix sous la moitié du retail est presque toujours une erreur de lecture ou une arnaque.
-        plancher, maxi, vend = (p["retail"] or 0) * 0.5, seuil(etat, p), o.get("vendeur")
+        maxi, vend = seuil(etat, p), o.get("vendeur")
+        plancher = p["retail"] * 0.5 if p["retail"] else maxi * 0.4
         ecarte = bool(b.get("magasin_30ans") and "30 ans" in nom or not o["prix"] or o["prix"] < plancher
                       or b.get("marketplace") and vend and norm(b["nom"]).split()[-1] not in norm(vend))
         bon = bool(o["stock"] and not ecarte and o["prix"] <= maxi)

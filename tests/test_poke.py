@@ -152,6 +152,16 @@ class T(unittest.TestCase):
         with mock.patch.object(poke.Client, "get", return_value=page): o = poke.api_shopify(poke.Client({}), "https://s/collections/a")[0]
         self.assertEqual(o["prix"], 60.0); self.assertIn("sans blister", o["titre"])
 
+    def test_woo_options(self):
+        p = lambda n: {"name": n, "permalink": "https://w/" + n[:3], "is_in_stock": True, "prices": {"price": "3990", "currency_minor_unit": 2, "currency_code": "EUR", "price_range": {"min_amount": "3990", "max_amount": "6990"}}}
+        with mock.patch.object(poke.Client, "get", return_value=poke.json.dumps([p("Display Pokémon Aura Seeker m7 Japonais"), p("Pokémon Coffret ex 30 ans")])): o = poke.api_woo(poke.Client({}), "https://w")
+        self.assertEqual([x["prix"] for x in o[:2]], [69.9, 39.9])
+
+    def test_faux_positifs(self):
+        etat, f = {}, lambda t, p, u: {"titre": t, "prix": p, "url": "https://t/" + u, "stock": True, "dispo": "", "vendeur": None}
+        poke.FILE.clear(); poke.traiter(etat, B, [f("Pokémon Display 30th Celebration M6a Indonésien japon", 82, "i"), f("Pokémon 151: Mew Coin (Ultra-Premium Collection)", 2.74, "c"), f("Pokémon UPC 151", 3, "z")], "12:00")
+        self.assertEqual([u for u, s in etat["offres"].items() if s["bon"]], []); self.assertEqual(list(etat["offres"]), ["https://t/z"])
+
     def test_abime_et_listes(self):
         f = lambda t, p, u: {"titre": t, "prix": p, "url": "https://t/" + u, "stock": True, "dispo": "", "vendeur": None}
         o = [f("Pokémon UPC 30 ans anglais (boîte abîmée)", 325, "u"), f("Pokémon ETB 30 ans", 95, "p"), f("Pokémon Bundle 30 ans", 36, "b")]
