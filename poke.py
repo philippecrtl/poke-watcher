@@ -254,6 +254,8 @@ def tg(methode, **p):
         return res
     except Exception as e:                     # ne jamais afficher l'URL : elle contient le jeton
         raison = {401: "jeton refusé par Telegram", 404: "jeton mal formé ou incomplet", 409: "bot déjà utilisé par un autre programme"}.get(getattr(e, "code", 0), "")
+        try: raison = raison or json.loads(e.read()).get("description", "")
+        except Exception: pass
         DIAG.append(f"{methode} : échec {getattr(e, 'code', type(e).__name__)} {raison}")
         print(f"Telegram {methode} : échec ({type(e).__name__} {getattr(e, 'code', '')})")
         return None
