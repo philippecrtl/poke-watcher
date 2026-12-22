@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""poke-watcher : surveille des fiches produits Pokémon et alerte sur Telegram.
+Ne contourne aucune protection : robots.txt respecté, pause d'une heure si un site bloque."""
+import concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys, time
+import unicodedata, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
+
+UA = "poke-watcher/1.0 (veille personnelle de stock)"
+PARIS = ZoneInfo("Europe/Paris")
+MAX_FICHES, PAUSE, BUDGET = 6, 1.0, 40      # par boutique et par passage
+CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")))
+RECHERCHEES = ["151", "evolutions prismatiques", "heros transcendants", "rivalites destinees"]
+
+
+class Bloque(Exception): pass
+class Interdit(Exception): pass
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", re.sub("[\u2019\u2018\u2013\u2014]", " ", html.unescape(s or ""))).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def a_mot(texte, mot):
+    return re.search(rf"\b{re.escape(mot)}s?\b", texte) is not None
+
+
+def classer(titre):
+    """Renvoie la règle du produit, ou None s'il ne nous intéresse pas."""
+    t = norm(titre)
+    if "pokemon" not in t or any(a_mot(t, m) for m in CFG["exclure"]):
+        return None
+    trente = re.search(r"\b30 ?(ans|e|eme|th)\b", t) is not None
+    for p in CFG["produits"]:
+        if p["serie"] == "30 ans" and not trente: continue
+        if p["serie"] == "recherchee" and not any(a_mot(t, s) for s in RECHERCHEES): continue
+        if any(a_mot(t, m) for m in p["mots"]):
+            return p
+    return None
+
+
+def prix(v):
+    if isinstance(v, (int, float)): return float(v)
+    m = re.search(r"\d+(?:[.,]\d+)?", re.sub(r"[\s\u00a0\u202f]", "", str(v or "")))
+    return float(m.group().replace(",", ".")) if m else None
+
+
+def http(url, timeout=10):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            corps = r.read(4_000_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429, 503): raise Bloque(f"HTTP {e.code}")
+        raise
+    if len(corps) < 30000 and re.search(r"captcha|datadome|cf-challenge|just a moment|access denied", corps, re.I):
+        raise Bloque("page anti-robot")
+    return corps
+
+
+class Client:
+    """Un client par boutique : robots.txt, pause entre requêtes, budget de temps."""
+    def __init__(self, mem):
+        self.mem, self.debut, self.rp = mem, time.time(), {}
+
+    def robots(self, url):
+        base = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(url))
+        if base not in self.rp:
+            c = self.mem.setdefault("robots", {}).get(base)
+            if not c or time.time() - c["t"] > 86400:
+                try: txt = http(base + "/robots.txt")
+                except urllib.error.HTTPError as e:
+                    if e.code >= 500: raise
+                    txt = ""
+                c = self.mem["robots"][base] = {"t": time.time(), "txt": txt[:60000]}
+            rp = urllib.robotparser.RobotFileParser(); rp.parse(c["txt"].splitlines())
+            self.rp[base] = rp
+        return self.rp[base].can_fetch(UA, url)
+
+    def reste(self): return BUDGET - (time.time() - self.debut)
+
+    def get(self, url):
+        if self.reste() < 3: raise TimeoutError("budget de temps dépassé")
+        if not self.robots(url): raise Interdit("robots.txt")
+        time.sleep(PAUSE)
+        return http(url, timeout=max(3, min(10, self.reste())))
+
+
+def ld_objets(page):
+    for bloc in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):
+        try: pile = [json.loads(bloc.strip(), strict=False)]
+        except ValueError: continue
+        while pile:
+            o = pile.pop()
+            if isinstance(o, list): pile.extend(o)
+            elif isinstance(o, dict):
+                yield o
+                pile.extend(v for v in o.values() if isinstance(v, (dict, list)))
+
+
+def meta(page, nom):
+    for tag in re.findall(r"<meta[^>]+>", page, re.I):
+        if re.search(rf"""(?:property|name|itemprop)=["']{re.escape(nom)}["']""", tag, re.I):
+            m = re.search(r"""content=["']([^"']*)""", tag, re.I)
+            if m: return html.unescape(m.group(1))
+
+
+def lire_fiche(page, url):
+    """Offre lue sur une fiche. stock = True/False, ou None si illisible."""
+    titre = meta(page, "og:title") or html.unescape((re.findall(r"<title[^>]*>(.*?)</title>", page, re.S | re.I) or [""])[0]).strip()
+    for o in ld_objets(page):
+        t = o.get("@type")
+        if "Product" not in (t if isinstance(t, list) else [t]): continue
+        offres = o.get("offers") or []
+        offres = offres if isinstance(offres, list) else [offres]
+        plates = []
+        for f in offres:
+            if isinstance(f, dict):
+                sous = f.get("offers")
+                plates += (sous if isinstance(sous, list) else [sous]) if sous else [f]
+        vues = []
+        for f in plates:
+            if not isinstance(f, dict): continue
+            dispo = str(f.get("availability") or "").rsplit("/", 1)[-1].lower()
+            stock = None if not dispo else dispo in ("instock", "limitedavailability", "onlineonly", "instoreonly", "preorder", "presale")
+            spec = f.get("priceSpecification") or {}
+            spec = spec[0] if isinstance(spec, list) and spec else spec
+            vend = f.get("seller")
+            vues.append({"titre": o.get("name") or titre, "url": url, "stock": stock, "dispo": dispo,
+                         "prix": prix(f.get("price") or f.get("lowPrice") or (spec.get("price") if isinstance(spec, dict) else None)),
+                         "vendeur": vend.get("name") if isinstance(vend, dict) else None})
+        if vues:
+            return min(vues, key=lambda v: (v["stock"] is not True, v["prix"] or 1e9))
+    dispo = (meta(page, "product:availability") or meta(page, "og:availability") or "").lower().replace(" ", "")
+    m = re.search(r"""itemprop=["']availability["'][^>]*(?:href|content)=["'][^"']*?(\w+)["']""", page, re.I)
+    if not dispo and m: dispo = m.group(1).lower()
+    p = meta(page, "product:price:amount") or meta(page, "og:price:amount") or meta(page, "price")
+    stock = None if not dispo else dispo in ("instock", "available", "preorder", "limitedavailability")
+    return {"titre": titre, "url": url, "stock": stock, "dispo": dispo, "prix": prix(p), "vendeur": None}
+
+
+def liens(page, base):
+    hote = urllib.parse.urlsplit(base).netloc
+    for href, texte in re.findall(r"""<a\b[^>]*?href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", page, re.S | re.I):
+        u = urllib.parse.urljoin(base, html.unescape(href)).split("#")[0]
+        if urllib.parse.urlsplit(u).netloc == hote:
+            yield u, re.sub(r"<[^>]+>", " ", texte)
+
+
+def decouvrir(cl, b, mem):
+    """Une fois par heure : cherche de nouvelles fiches dans les pages Pokémon de la boutique."""
+    if time.time() - mem.get("decouverte", 0) < 3600: return
+    listes = list(b.get("listes", []))
+    if b.get("accueil"):
+        if not mem.get("listes"):
+            vus = {}
+            for u, t in liens(cl.get(b["accueil"]), b["accueil"]):
+                if "pokemon" in norm(t + " " + u): vus.setdefault(u.split("?")[0], 1)
+            mem["listes"] = list(vus)[:3]
+        listes += mem["listes"]
+    trouvees = mem.setdefault("fiches", [])
+    for liste in listes[:3]:
+        try: page = cl.get(liste)
+        except (Interdit, urllib.error.HTTPError): continue
+        for u, t in liens(page, liste):
+            chemin = urllib.parse.unquote(urllib.parse.urlsplit(u).path)
+            if u not in trouvees and u not in listes and (classer(t) or classer("pokemon " + chemin if "pokemon" in norm(liste) else chemin)):
+                trouvees.append(u)
+    mem["fiches"] = trouvees[-25:]
+    mem["decouverte"] = time.time()
+
+
+def api_woo(cl, base):
+    offres = []
+    for q in ("pokemon 30", "pokemon dresseur"):
+        url = f"{base}/?rest_route=/wc/store/v1/products&per_page=60&search={urllib.parse.quote(q)}"
+        for p in json.loads(cl.get(url)):
+            px = p.get("prices") or {}
+            val = prix(px.get("price"))
+            offres.append({"titre": p["name"], "url": p["permalink"], "stock": bool(p.get("is_in_stock")), "dispo": "",
+                           "prix": val / 10 ** int(px.get("currency_minor_unit", 2)) if val is not None else None, "vendeur": None})
+    return offres
+
+
+def api_shopify(cl, coll):
+    base = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(coll))
+    offres = []
+    for p in json.loads(cl.get(coll + "/products.json?limit=250"))["products"]:
+        vs = sorted(p["variants"], key=lambda v: (not v.get("available"), prix(v["price"])))
+        if vs:
+            offres.append({"titre": p["title"], "url": f"{base}/products/{p['handle']}", "stock": bool(vs[0].get("available")),
+                           "dispo": "", "prix": prix(vs[0]["price"]), "vendeur": None})
+    return offres
+
+
+def visiter(b, mem):
+    """Renvoie (statut, détail, offres)."""
+    if mem.get("reprise", 0) > time.time():
+        return "bloquée", mem.get("detail", "") + " (en pause)", []
+    cl, offres, notes = Client(mem), [], []
+    try:
+        for cle, api in (("woo", api_woo), ("shopify", api_shopify)):
+            if b.get(cle):
+                try: offres += api(cl, b[cle])
+                except (Interdit, urllib.error.HTTPError, ValueError, KeyError) as e: notes.append(f"{cle}: {e}")
+        if not offres:
+            try: decouvrir(cl, b, mem)
+            except Interdit as e: notes.append(f"découverte: {e}")
+            fiches = b.get("fiches", []) + [u for u in mem.get("fiches", []) if u not in b.get("fiches", [])]
+            debut = mem.get("tour", 0) % max(1, len(fiches))
+            fiches = (fiches[debut:] + fiches[:debut])[:MAX_FICHES]
+            mem["tour"] = debut + len(fiches)
+            for u in fiches:
+                try: offres.append(lire_fiche(cl.get(u), u))
+                except Interdit: notes.append("fiche interdite par robots.txt")
+                except urllib.error.HTTPError as e: notes.append(f"fiche HTTP {e.code}")
+                except TimeoutError as e:
+                    notes.append(str(e) or "délai dépassé"); break
+    except Bloque as e:
+        mem["reprise"], mem["detail"] = time.time() + 3600, str(e)
+        return "bloquée", str(e), offres
+    except Exception as e:
+        return "erreur", f"{type(e).__name__}: {e}"[:120], offres
+    note = " ; ".join(dict.fromkeys(notes))
+    lues = [o for o in offres if o["stock"] is not None and o["prix"] is not None]
+    if lues: return "ok", note, offres
+    if offres: return "illisible", note or "stock ou prix absent de la page", offres
+    return ("interdite" if "robots" in note else "vide"), note or "aucune fiche trouvée", offres
+
+
+# ---------- Telegram ----------
+def tg(methode, **p):
+    jeton = os.environ.get("TELEGRAM_TOKEN", "").strip()
+    if not jeton: return None
+    req = urllib.request.Request(f"https://api.telegram.org/bot{jeton}/{methode}", json.dumps(p).encode(),
+                                 {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r: return json.load(r).get("result")
+    except Exception as e:                     # ne jamais afficher l'URL : elle contient le jeton
+        print(f"Telegram {methode} : échec ({type(e).__name__} {getattr(e, 'code', '')})")
+        return None
+
+
+def envoyer(texte, bouton=None, chat=None):
+    chat = chat or os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not chat: return False
+    p = {"chat_id": chat, "text": texte, "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
+    if bouton: p["reply_markup"] = {"inline_keyboard": [[{"text": "Ouvrir la fiche", "url": bouton}]]}
+    return tg("sendMessage", **p) is not None
+
+
+ICONES = {"ok": "🟢", "bloquée": "🔴", "interdite": "🔴", "illisible": "🟠", "vide": "🟠", "erreur": "🟠"}
+
+
+def commandes(etat):
+    moi, dernier = os.environ.get("TELEGRAM_CHAT_ID", "").strip(), None
+    for u in tg("getUpdates", timeout=0) or []:
+        dernier = u["update_id"]
+        m = u.get("message") or {}
+        chat, mots = str((m.get("chat") or {}).get("id", "")), (m.get("text") or "").split()
+        if not chat or not mots: continue
+        c = mots[0].split("@")[0].lower()
+        if not moi:
+            envoyer(f"Ton identifiant : <code>{chat}</code>\nAjoute-le dans les secrets GitHub sous le nom TELEGRAM_CHAT_ID.", chat=chat)
+        elif chat != moi: continue
+        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /status /produits /seuil /pause /reprendre /test")
+        elif c == "/pause": etat["pause"] = True; envoyer("⏸ Alertes en pause. /reprendre pour relancer.")
+        elif c == "/reprendre": etat["pause"] = False; envoyer("▶️ Alertes relancées.")
+        elif c == "/status":
+            envoyer(f"Dernier passage : {etat.get('passage', 'aucun')}\n" + "\n".join(
+                f"{ICONES.get(s['statut'], '⚪')} {html.escape(n)} : {s['statut']}" for n, s in etat.get("sante", {}).items()) or "Rien encore.")
+        elif c == "/produits":
+            envoyer("\n".join(f"• {p['type']} : max {seuil(etat, p):.2f} €" for p in CFG["produits"]))
+        elif c == "/seuil":
+            try: etat["marge"] = max(0, min(100, int(mots[1]))); envoyer(f"Alerte jusqu'au retail +{etat['marge']} %.")
+            except (IndexError, ValueError): envoyer("Exemple : /seuil 15 pour accepter jusqu'à retail +15 %.\n/seuil 10 pour revenir au réglage habituel.")
+        else: envoyer("Commande inconnue. Essaie /status ou /test.")
+    if dernier is not None: tg("getUpdates", offset=dernier + 1, timeout=0)
+
+
+def seuil(etat, p):
+    marge = etat.get("marge", 10)
+    return p["max"] if marge == 10 else p["retail"] * (1 + marge / 100)
+
+
+# ---------- Alertes ----------
+def traiter(etat, b, offres, maintenant):
+    suivis = etat.setdefault("offres", {})
+    for o in offres:
+        p = classer(o["titre"]) or classer("pokemon " + urllib.parse.unquote(urllib.parse.urlsplit(o["url"]).path))
+        if not p or o["stock"] is None: continue
+        s = suivis.setdefault(o["url"], {"alerte": 0, "dispo": False})
+        bon = bool(o["stock"] and o["prix"] and o["prix"] <= seuil(etat, p))
+        s.update(boutique=b["nom"], titre=o["titre"][:120], type=p["type"], prix=o["prix"], stock=o["stock"], vu=maintenant)
+        if not bon: s["dispo"] = False; continue
+        if s["dispo"] or time.time() - s["alerte"] < 1800 or etat.get("pause"): continue
+        vend, tiers = o.get("vendeur"), False
+        if b.get("marketplace"):
+            if vend and norm(b["nom"]).split()[-1] not in norm(vend): tiers = True
+            ligne = f"Vendeur : {vend or '⚠️ à vérifier sur la fiche (marketplace)'}"
+        else: ligne = f"Vendeur : {b['nom']}"
+        if tiers: continue
+        ecart = (o["prix"] / p["retail"] - 1) * 100
+        nature = {"preorder": "📦 PRÉCOMMANDE (vérifie la date)", "presale": "📦 PRÉCOMMANDE (vérifie la date)",
+                  "instoreonly": "🏬 EN MAGASIN SEULEMENT"}.get(o["dispo"], "🚨 CONFIRMÉ EN STOCK")
+        texte = (f"<b>{nature}</b>\n<b>{html.escape(p['type'])}</b> · {o['prix']:.2f} € ({ecart:+.0f} % / retail)\n"
+                 f"{html.escape(o['titre'][:150])}\nBoutique : {html.escape(b['nom'])}\n{html.escape(ligne)}\n"
+                 f"Livraison ou retrait : à vérifier sur la fiche\nVu à {maintenant}")
+        if envoyer(texte, o["url"]): s["dispo"], s["alerte"] = True, time.time()
+
+
+def sante(etat, nom, statut, detail, maintenant):
+    s = etat.setdefault("sante", {}).setdefault(nom, {"echecs": 0, "a_marche": False, "prevenu": False})
+    if statut == "ok":
+        if s["prevenu"]: envoyer(f"🟢 {html.escape(nom)} répond à nouveau.")
+        s.update(echecs=0, a_marche=True, prevenu=False, dernier_ok=maintenant)
+    else:
+        s["echecs"] += 1
+        if s["a_marche"] and s["echecs"] >= 3 and not s["prevenu"]:
+            s["prevenu"] = envoyer(f"⚠️ {html.escape(nom)} ne répond plus ({html.escape(detail)}). Son silence ne veut pas dire « pas de stock ».")
+    s.update(statut=statut, detail=detail)
+
+
+MOTS = r"restock|reassort|stock|invitation|precommande|arrivage|tirage|vente|disponible"
+
+
+def rumeurs(etat, src, maintenant):
+    mem = etat.setdefault("flux", {}).setdefault(src["nom"], {})
+    try:
+        if mem.get("reprise", 0) > time.time(): return "bloquée", mem.get("detail", "")
+        racine = ET.fromstring(Client(mem).get(src["url"]).strip())
+    except Exception as e:
+        if isinstance(e, Bloque): mem.update(reprise=time.time() + 3600, detail=str(e))
+        return ("bloquée" if isinstance(e, Bloque) else "interdite" if isinstance(e, Interdit) else "erreur"), str(e)[:100]
+    vus, premier = mem.setdefault("vus", []), "vus" not in mem or not mem["vus"]
+    for it in racine.iter("item"):
+        lien, titre = (it.findtext("link") or "").strip(), it.findtext("title") or ""
+        if not lien or lien in vus: continue
+        vus.append(lien)
+        t = norm(titre)
+        try: age = time.time() - email.utils.parsedate_to_datetime(it.findtext("pubDate")).timestamp()
+        except (TypeError, ValueError): age = 1e9
+        if premier or etat.get("pause") or age > 86400 or "pokemon" not in t or not re.search(MOTS, t): continue
+        envoyer(f"🟡 <b>RUMEUR, non vérifiée</b>\n{html.escape(titre)}\nSource : {html.escape(src['nom'])} · vu à {maintenant}", lien)
+    mem["vus"] = vus[-200:]
+    return "ok", ""
+
+
+def rapport(etat, flux):
+    l = [f"# Rapport\n\nDernier passage : {etat['passage']} (heure de Paris)",
+         f"\nTelegram : jeton {'présent' if os.environ.get('TELEGRAM_TOKEN') else 'ABSENT'}, identifiant {'présent' if os.environ.get('TELEGRAM_CHAT_ID') else 'ABSENT'}",
+         "\n| Boutique | État | Détail | Dernier succès |\n|---|---|---|---|"]
+    l += [f"| {n} | {ICONES.get(s['statut'], '')} {s['statut']} | {s['detail'].replace('|', '/')} | {s.get('dernier_ok', '-')} |" for n, s in etat["sante"].items()]
+    l += ["\n## Rumeurs\n"] + [f"- {n} : {ICONES.get(s, '')} {s} {d}" for n, (s, d) in flux.items()]
+    l += ["\n## Produits suivis\n\n| Boutique | Type | Prix | Stock | Vu |\n|---|---|---|---|---|"]
+    l += [f"| {o['boutique']} | [{o['type']}]({u}) | {o['prix']} | {'oui' if o['stock'] else 'non'} | {o['vu']} |"
+          for u, o in sorted(etat.get("offres", {}).items(), key=lambda x: (not x[1].get("stock"), x[1].get("boutique", ""))) if "boutique" in o]
+    return "\n".join(l) + "\n"
+
+
+def main(dossier):
+    fichier = os.path.join(dossier, "etat.json")
+    try: etat = json.load(open(fichier))
+    except (OSError, ValueError): etat = {}
+    commandes(etat)
+    mems = etat.setdefault("mem", {})
+    with cf.ThreadPoolExecutor(20) as ex:
+        taches = {ex.submit(visiter, b, mems.setdefault(b["nom"], {})): b for b in CFG["boutiques"]}
+        for t in cf.as_completed(taches):
+            b = taches[t]
+            maintenant = dt.datetime.now(PARIS).strftime("%d/%m %H:%M:%S")
+            try: statut, detail, offres = t.result()
+            except Exception as e: statut, detail, offres = "erreur", type(e).__name__, []
+            traiter(etat, b, offres, maintenant)
+            sante(etat, b["nom"], statut, detail, maintenant)
+            print(f"{b['nom']:16} {statut:10} {len(offres)} offre(s) {detail}")
+    etat["passage"] = dt.datetime.now(PARIS).strftime("%d/%m/%Y %H:%M")
+    flux = {s["nom"]: rumeurs(etat, s, etat["passage"][-5:]) for s in CFG["rumeurs"]}
+    os.makedirs(dossier, exist_ok=True)
+    json.dump(etat, open(fichier, "w"), ensure_ascii=False, indent=1)
+    open(os.path.join(dossier, "RAPPORT.md"), "w").write(rapport(etat, flux))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "etat")

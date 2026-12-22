@@ -1,0 +1,34 @@
+name: Veille
+on:
+  schedule:
+    # Heures UTC. Toutes les 5 min de 7 h à 23 h (Paris) du 22 au 24 décembre, puis une fois par heure en journée.
+    - cron: "*/5 6-21 22-24 12 *"
+    - cron: "17 6-21 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: veille
+  cancel-in-progress: false
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Récupérer la mémoire
+        run: |
+          mkdir -p /tmp/etat
+          if git fetch --depth 1 origin etat; then git --work-tree=/tmp/etat checkout FETCH_HEAD -- . && git reset -q; fi
+      - name: Surveiller
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 poke.py /tmp/etat
+      - name: Enregistrer la mémoire et le rapport
+        run: |
+          cd /tmp/etat && rm -rf .git && git init -q -b etat && git add -A
+          git -c user.name=poke-watcher -c user.email=poke-watcher@users.noreply.github.com commit -qm "Rapport"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" etat
