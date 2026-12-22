@@ -3,7 +3,8 @@
  "marges": {
   "tout": 15,
   "upc": 60,
-  "etb": 60
+  "etb": 60,
+  "japon": 0
  },
  "produits": [
   {
@@ -292,7 +293,6 @@
   "plexi",
   "vide",
   "occasion",
-  "abime",
   "peluche",
   "figurine funko",
   "re ment",
@@ -472,22 +472,8 @@
    "nom": "Restock Collector",
    "groupe": "C",
    "comparateur": true,
-   "fiches": [
-    "https://restock-collector.com/pokemon/bundle/30e-anniversaire/",
-    "https://restock-collector.com/pokemon/etb/30e-anniversaire/",
-    "https://restock-collector.com/pokemon/tin/30e-anniversaire/",
-    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-collection-premium-metamorph/",
-    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-collection-poster/",
-    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-coffret-nymphali-ex/",
-    "https://restock-collector.com/pokemon/coffret/30e-anniversaire-coffret-amphinobi-ex/",
-    "https://restock-collector.com/pokemon/tripack/me5-5-30-e-anniversaire/",
-    "https://restock-collector.com/pokemon/duopack/30e-anniversaire-duopack-evoli/",
-    "https://restock-collector.com/pokemon/pokebox/30e-anniversaire-pokebox-amphinobi-ex/",
-    "https://restock-collector.com/pokemon/coffret/me2-5-heros-transcendants-coffret-aligatueur-ex/",
-    "https://restock-collector.com/pokemon/coffret/me2-5-heros-transcendants-coffret-meganium-ex/",
-    "https://restock-collector.com/pokemon/coffret/me2-5-heros-transcendants-coffret-roitiflam-ex/"
-   ],
-   "max_fiches": 12
+   "restock": "https://restock-collector.com/llms-full.txt",
+   "max_fiches": 14
   },
   {
    "nom": "KingDultes",
@@ -906,6 +892,319 @@
    "groupe": "D",
    "auto": "https://tcgshop.eu",
    "pays": "BE"
+  },
+  {
+   "nom": "GM Shop",
+   "groupe": "D",
+   "auto": "https://gmshop.fr",
+   "verif": true
+  },
+  {
+   "nom": "Pika-Boutique",
+   "groupe": "D",
+   "auto": "https://pika-boutique.fr",
+   "verif": true
+  },
+  {
+   "nom": "DestockTCG",
+   "groupe": "D",
+   "auto": "https://www.destocktcg.fr",
+   "verif": true
+  },
+  {
+   "nom": "AddictoPop",
+   "groupe": "D",
+   "auto": "https://addictopop.com",
+   "verif": true
+  },
+  {
+   "nom": "Trading Cards XXX",
+   "groupe": "D",
+   "auto": "https://tradingcardsxxx.fr",
+   "verif": true
+  },
+  {
+   "nom": "Pop Anime",
+   "groupe": "D",
+   "auto": "https://pop-anime.fr",
+   "verif": true
+  },
+  {
+   "nom": "TCGO",
+   "groupe": "D",
+   "auto": "https://tcgo.fr",
+   "verif": true
+  },
+  {
+   "nom": "KZ Collective",
+   "groupe": "D",
+   "auto": "https://www.kzcollective.fr",
+   "verif": true
+  },
+  {
+   "nom": "Displayz",
+   "groupe": "D",
+   "auto": "https://displayz.com",
+   "verif": true
+  },
+  {
+   "nom": "Les Gentlemen du Jeu",
+   "groupe": "D",
+   "auto": "https://lesgentlemendujeu.com",
+   "verif": true
+  },
+  {
+   "nom": "Le Monde Imaginaire",
+   "groupe": "D",
+   "auto": "https://lemondeimaginaire.com",
+   "verif": true
+  },
+  {
+   "nom": "Les Amis Monstres",
+   "groupe": "D",
+   "auto": "https://lesamismonstres.fr",
+   "verif": true
+  },
+  {
+   "nom": "Manamecha",
+   "groupe": "D",
+   "auto": "https://manamecha.fr",
+   "verif": true
+  },
+  {
+   "nom": "Geek Eure",
+   "groupe": "D",
+   "auto": "https://geek-eure.fr",
+   "verif": true
+  },
+  {
+   "nom": "Le Temple du Jeu",
+   "groupe": "D",
+   "auto": "https://www.letempledujeu.fr",
+   "verif": true
+  },
+  {
+   "nom": "Défi Parades",
+   "groupe": "D",
+   "auto": "https://www.defiparades.fr",
+   "verif": true
+  },
+  {
+   "nom": "Sneyzen Corp",
+   "groupe": "D",
+   "auto": "https://sneyzencorp.com",
+   "verif": true
+  },
+  {
+   "nom": "Akilon",
+   "groupe": "D",
+   "auto": "https://akilon.eu",
+   "verif": true
+  },
+  {
+   "nom": "TCG PokAlex",
+   "groupe": "D",
+   "auto": "https://www.tcgpokalex.com",
+   "verif": true
+  },
+  {
+   "nom": "Repaire du Collectionneur",
+   "groupe": "D",
+   "auto": "https://www.lerepaireducollectionneur.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "CartesPokemon.com",
+   "groupe": "D",
+   "auto": "https://cartespokemon.com",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "JapanResell",
+   "groupe": "D",
+   "auto": "https://japanresell.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Quest Corner",
+   "groupe": "D",
+   "auto": "https://questcorner.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Relic TCG",
+   "groupe": "D",
+   "auto": "https://www.relictcg.com",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Pokuji",
+   "groupe": "D",
+   "auto": "https://pokuji.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Alerte Hit",
+   "groupe": "D",
+   "auto": "https://alertehit.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Pokelite",
+   "groupe": "D",
+   "auto": "https://www.pokelite.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Nippon TCG",
+   "groupe": "D",
+   "auto": "https://nippontcg.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Kyushu TCG",
+   "groupe": "D",
+   "auto": "https://kyushutcg.com",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Missingno",
+   "groupe": "D",
+   "auto": "https://boutique-missingno.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Kyoto Shop",
+   "groupe": "D",
+   "auto": "https://www.kyotoshop.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Cards Hunter",
+   "groupe": "D",
+   "auto": "https://www.cardshunter.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Le Repaire TCG",
+   "groupe": "D",
+   "auto": "https://lerepairetcg.com",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Returners",
+   "groupe": "D",
+   "auto": "https://returners.fr",
+   "japon": true,
+   "verif": true
+  },
+  {
+   "nom": "Cardcosmos",
+   "groupe": "D",
+   "auto": "https://cardcosmos.fr",
+   "pays": "DE",
+   "livre_fr": true,
+   "verif": true
+  },
+  {
+   "nom": "Yonko TCG",
+   "groupe": "D",
+   "auto": "https://yonko-tcg.de",
+   "pays": "DE",
+   "verif": true
+  },
+  {
+   "nom": "Starz Collectibles",
+   "groupe": "D",
+   "auto": "https://starzcollectibles.com",
+   "pays": "DE",
+   "verif": true
+  },
+  {
+   "nom": "Card-Corner",
+   "groupe": "D",
+   "auto": "https://www.card-corner.de",
+   "pays": "DE",
+   "verif": true
+  },
+  {
+   "nom": "Gate to the Games",
+   "groupe": "D",
+   "auto": "https://www.gate-to-the-games.de",
+   "pays": "DE",
+   "verif": true
+  },
+  {
+   "nom": "Metamorph Center",
+   "groupe": "D",
+   "auto": "https://metamorphcenter.com",
+   "pays": "ES",
+   "verif": true
+  },
+  {
+   "nom": "Card Binder",
+   "groupe": "D",
+   "auto": "https://card-binder.com",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "PokePlaza",
+   "groupe": "D",
+   "auto": "https://pokeplaza.com",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "Lich Cards",
+   "groupe": "D",
+   "auto": "https://lichcards.nl",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "BesCards",
+   "groupe": "D",
+   "auto": "https://www.bescards.com",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "Bazaar of Magic",
+   "groupe": "D",
+   "auto": "https://www.bazaarofmagic.eu",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "LegendaryCards",
+   "groupe": "D",
+   "auto": "https://www.legendarycards.eu",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "Elbenwald",
+   "groupe": "D",
+   "auto": "https://elbenwald.com",
+   "pays": "DE",
+   "livre_fr": true,
+   "note": "langue et devise à vérifier",
+   "verif": true
   }
  ],
  "rumeurs": [
@@ -939,5 +1238,156 @@
   "flamme blanche": "Flamme Blanche",
   "flammes blanches": "Flamme Blanche",
   "white flare": "Flamme Blanche"
- }
+ },
+ "japon": [
+  {
+   "nom": "Mega Dream ex (M2a)",
+   "mots": [
+    "mega dream",
+    "m2a"
+   ],
+   "repere": 90
+  },
+  {
+   "nom": "30 ans (M6a)",
+   "mots": [
+    "m6a",
+    "30th celebration",
+    "30e celebration",
+    "30 ans",
+    "30e anniversaire",
+    "30eme anniversaire",
+    "30th anniversary"
+   ],
+   "repere": 145
+  },
+  {
+   "nom": "Aura Seeker (M7)",
+   "mots": [
+    "aura seeker",
+    "hadou seeker",
+    "m7"
+   ],
+   "repere": 62
+  },
+  {
+   "nom": "Storm Emeralda (M6)",
+   "mots": [
+    "storm emeralda",
+    "storm emerald",
+    "m6"
+   ],
+   "repere": 62
+  },
+  {
+   "nom": "Abyss Eye (M5)",
+   "mots": [
+    "abyss eye",
+    "m5"
+   ],
+   "repere": 62
+  },
+  {
+   "nom": "Ninja Spinner (M4)",
+   "mots": [
+    "ninja spinner",
+    "m4"
+   ],
+   "repere": 65
+  },
+  {
+   "nom": "Nihil Zero (M3)",
+   "mots": [
+    "nihil zero",
+    "munikis zero",
+    "m3"
+   ],
+   "repere": 58
+  },
+  {
+   "nom": "Inferno X (M2)",
+   "mots": [
+    "inferno x",
+    "mega inferno",
+    "m2"
+   ],
+   "repere": 115
+  },
+  {
+   "nom": "Mega Symphonia (M1S)",
+   "mots": [
+    "mega symphonia",
+    "m1s"
+   ],
+   "repere": 62
+  },
+  {
+   "nom": "Mega Brave (M1L)",
+   "mots": [
+    "mega brave",
+    "m1l"
+   ],
+   "repere": 65
+  },
+  {
+   "nom": "Black Bolt (SV11B)",
+   "mots": [
+    "black bolt",
+    "sv11b"
+   ],
+   "repere": 110
+  },
+  {
+   "nom": "White Flare (SV11W)",
+   "mots": [
+    "white flare",
+    "sv11w"
+   ],
+   "repere": 110
+  },
+  {
+   "nom": "Terastal Festival (SV8a)",
+   "mots": [
+    "terastal",
+    "sv8a"
+   ],
+   "repere": 100
+  },
+  {
+   "nom": "Battle Partners (SV9)",
+   "mots": [
+    "battle partners",
+    "sv9"
+   ],
+   "repere": 85
+  },
+  {
+   "nom": "Glory of Team Rocket (SV10)",
+   "mots": [
+    "glory of team rocket",
+    "sv10"
+   ],
+   "repere": 160
+  },
+  {
+   "nom": "Pokémon 151 (SV2a)",
+   "mots": [
+    "151",
+    "sv2a"
+   ],
+   "repere": 230
+  }
+ ],
+ "hotes_ecartes": [
+  "tcgspeed.com",
+  "fantasiacards.de",
+  "fantasiacards.fr",
+  "takaratoys.fr",
+  "tzp.fr",
+  "recrealia.fr",
+  "pokemon-france.com",
+  "pokeking.store",
+  "lecoindutcg.com",
+  "attrapezlestous.com"
+ ]
 }

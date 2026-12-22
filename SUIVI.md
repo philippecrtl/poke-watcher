@@ -19,3 +19,9 @@
 - Français et anglais ont le même rang
 - Europe : 13 boutiques vendant de l'anglais (NL, DE, IT, ES, PT, BE) ajoutées le 22/12 ; livraison en France à confirmer pour TBH Store, Fantasia Cards, Senpai, Psydeck, Card Horizon, TCGshop.eu
 - TCG Speed retiré le 22/12 : signalé à risque par plusieurs sites de vérification
+## 23/12 : élargissement
+- Restock Collector : lecture du catalogue (llms-full.txt, autorisé) puis de chaque fiche, une offre par boutique avec lien direct. « À confirmer » ignoré ; boutique lue en direct avec succès = sa page fait foi
+- 47 boutiques ajoutées (`verif` : avis non contrôlés, signalé dans l'alerte), dont 15 spécialisées dans le japonais (`japon`)
+- Displays japonais : bloc `japon` de config.json, repères de marché relevés le 23/12, `/seuil japon 10`
+- « abîmé » n'est plus exclu : ces offres sont signalées. Commandes /abimes, /presque, /tout <mot>
+- `hotes_ecartes` : boutiques à risque, jamais alertées. DexCompare et Cardmarket non lus

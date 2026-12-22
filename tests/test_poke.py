@@ -135,4 +135,45 @@ class T(unittest.TestCase):
         self.assertEqual(len(x), 2); self.assertIn("(30)", x[0]); self.assertLess(x[0].index("https://t/0\""), x[0].index("https://t/9\"")); self.assertIn("30. ", x[1])
         self.assertIsNone(poke.classer("Display de 8 Mini Tins Pokémon Foudre Noire"))
 
+    def test_japon(self):
+        j = lambda t, b=False: (poke.classer_japon(t, b) or {}).get("type")
+        self.assertEqual(j("Display Pokémon Mega Aura Seeker (M7) japonais"), "Japon Aura Seeker (M7)")
+        self.assertEqual(j("Display Box Pokémon Aura Seeker M7", True), "Japon Aura Seeker (M7)")
+        self.assertEqual(j("Display Pokémon 30th Celebration M6a japonaise 20 boosters"), "Japon 30 ans (M6a)")
+        self.assertEqual(j("Display Pokémon Mega Dream ex M2a japonais"), "Japon Mega Dream ex (M2a)")
+        for t in ("Display Pokémon Storm Emeralda M6 Coréen", "Booster Pokémon Aura Seeker japonais", "Protection acrylique display Pokémon japonais M7", "Display One Piece OP-18 japonais", "Display Pokémon Aura Seeker"): self.assertIsNone(j(t), t)
+        f = {"titre": "Display Pokémon Aura Seeker M7 japonais", "prix": 59.9, "url": "https://t/j", "stock": True, "dispo": "", "vendeur": None}
+        etat = {}; self.assertEqual(self.passage(etat, f), 1); self.assertIn("japonais", etat["offres"]["https://t/j"]["infos"])
+        self.assertEqual(self.passage({}, dict(f, prix=75)), 0)
+
+    def test_variantes_shopify(self):
+        v = lambda t, p: {"title": t, "price": p, "available": True}
+        page = poke.json.dumps({"products": [{"title": "Display Pokémon Storm Emeralda M6 japonais", "handle": "d", "variants": [v("10 Booster Pack", "22.10"), v("Pas Scellé (No Shrink)", "60.00"), v("Scellé", "69.90")]}]})
+        with mock.patch.object(poke.Client, "get", return_value=page): o = poke.api_shopify(poke.Client({}), "https://s/collections/a")[0]
+        self.assertEqual(o["prix"], 60.0); self.assertIn("sans blister", o["titre"])
+
+    def test_abime_et_listes(self):
+        f = lambda t, p, u: {"titre": t, "prix": p, "url": "https://t/" + u, "stock": True, "dispo": "", "vendeur": None}
+        o = [f("Pokémon UPC 30 ans anglais (boîte abîmée)", 325, "u"), f("Pokémon ETB 30 ans", 95, "p"), f("Pokémon Bundle 30 ans", 36, "b")]
+        etat = {}; poke.FILE.clear(); poke.traiter(etat, B, o, "12:00")
+        def liste(*a):
+            with mock.patch.object(poke, "envoyer", return_value=True) as e: poke.envoyer_tout(etat, *a)
+            return e.call_args[0][0]
+        self.assertIn("abîmé", etat["offres"]["https://t/u"]["infos"])
+        x = liste("", "/abimes"); self.assertIn("t/u", x); self.assertNotIn("t/b", x)
+        x = liste("", "/presque"); self.assertIn("t/p", x); self.assertNotIn("t/u", x)
+        x = liste("upc"); self.assertIn("t/u", x); self.assertNotIn("t/b", x)
+
+    def test_restock_collector(self):
+        li = lambda c, n, p, u: f'<li class="rc-offre {c}" data-l="1"><span class="rc-offre__boutique">{n}<small>x</small></span><span class="rc-offre__prix rc-mono">{p}\u00a0€<small>+1</small></span><a class="rc-offre__go" href="{u}" rel="nofollow">Acheter</a></li>'
+        page = "<h1>Lot de 6 boosters (bundle) Foudre Noire</h1>" + li("is-stock", "Voodoo", "38,00", "https://v/1") + li("is-stock is-a-confirmer", "Vieux", "30,00", "https://w/1") + li("is-rupture", "Vide", "35,00", "https://y/1") + li("is-stock", "Speed", "36,00", "https://tcgspeed.com/p")
+        cat = "- [Lot de 6 boosters (bundle) Foudre Noire](https://restock-collector.com/pokemon/bundle/x/): stock\n- [Peluche](https://restock-collector.com/pokemon/p/): x"
+        pages = {"https://restock-collector.com/llms-full.txt": cat, "https://restock-collector.com/pokemon/bundle/x/": page}
+        b = {"nom": "RC", "comparateur": True, "restock": "https://restock-collector.com/llms-full.txt"}
+        with mock.patch.object(poke.Client, "get", side_effect=lambda u: pages[u]): s, d, o = poke.visiter(b, {})
+        self.assertEqual((s, len(o)), ("ok", 2))
+        etat = {}; poke.FILE.clear(); poke.traiter(etat, b, o, "12:00")
+        self.assertEqual(list(etat["offres"]), ["https://v/1"]); x = etat["offres"]["https://v/1"]
+        self.assertEqual((x["boutique"], x["type"], x["bon"]), ("Voodoo", "Bundle Foudre Noire", True)); self.assertIn("via RC", x["infos"])
+
 if __name__ == "__main__": unittest.main()
