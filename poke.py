@@ -249,7 +249,14 @@ def tg(methode, **p):
     req = urllib.request.Request(f"https://api.telegram.org/bot{jeton}/{methode}", json.dumps(p).encode(),
                                  {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r: res = json.load(r).get("result")
+        for essai in range(4):
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r: res = json.load(r).get("result")
+                break
+            except urllib.error.HTTPError: raise
+            except urllib.error.URLError:          # connexion ratée : rien n'est parti, on réessaie
+                if essai == 3: raise
+                time.sleep(2)
         DIAG.append(f"{methode} : ok" + (f", {len(res)} message(s) reçu(s)" if isinstance(res, list) else ""))
         return res
     except Exception as e:                     # ne jamais afficher l'URL : elle contient le jeton
@@ -281,7 +288,7 @@ def commandes(etat):
         if not chat or not mots: continue
         c = mots[0].split("@")[0].lower()
         if not moi:
-            envoyer(f"Ton identifiant : <code>{chat}</code>\nAjoute-le dans les secrets GitHub sous le nom TELEGRAM_CHAT_ID.", chat=chat)
+            if not envoyer(f"Ton identifiant : <code>{chat}</code>\nAjoute-le dans les secrets GitHub sous le nom TELEGRAM_CHAT_ID.", chat=chat): return
         elif chat != moi: continue
         elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /status /produits /seuil /pause /reprendre /test")
         elif c == "/pause": etat["pause"] = True; envoyer("⏸ Alertes en pause. /reprendre pour relancer.")

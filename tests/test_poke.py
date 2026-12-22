@@ -71,4 +71,10 @@ class T(unittest.TestCase):
             self.assertEqual(poke.rumeurs(etat, src, "12:00")[0], "ok"); poke.rumeurs(etat, src, "12:05")
         self.assertEqual(e.call_count, 1); self.assertIn("35.99", e.call_args[0][0])
 
+    def test_telegram_reessaye(self):
+        rep = mock.MagicMock(); rep.__enter__.return_value.read.return_value = b'{"result": {"ok": 1}}'
+        with mock.patch.dict(os.environ, TELEGRAM_TOKEN="1:a"), mock.patch.object(poke.time, "sleep"), \
+             mock.patch.object(poke.urllib.request, "urlopen", side_effect=[poke.urllib.error.URLError("x"), rep]):
+            self.assertEqual(poke.tg("getMe"), {"ok": 1})
+
 if __name__ == "__main__": unittest.main()
