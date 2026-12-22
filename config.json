@@ -1,5 +1,5 @@
 {
- "top_v": 1,
+ "top_v": 2,
  "marges": {
   "tout": 15,
   "upc": 60,
@@ -307,7 +307,10 @@
   "gundam",
   "riftbound",
   "first partner",
-  "premiers partenaires"
+  "premiers partenaires",
+  "collect 151",
+  "battle figure",
+  "multipack"
  ],
  "boutiques": [
   {
@@ -451,8 +454,9 @@
     "https://restock-collector.com/pokemon/tripack/me5-5-30-e-anniversaire/",
     "https://restock-collector.com/pokemon/duopack/30e-anniversaire-duopack-evoli/",
     "https://restock-collector.com/pokemon/pokebox/30e-anniversaire-pokebox-amphinobi-ex/",
-    "https://restock-collector.com/pokemon/etb/me04-chaos-ascendant/",
-    "https://restock-collector.com/pokemon/bundle/me04-chaos-ascendant/"
+    "https://restock-collector.com/pokemon/coffret/me2-5-heros-transcendants-coffret-aligatueur-ex/",
+    "https://restock-collector.com/pokemon/coffret/me2-5-heros-transcendants-coffret-meganium-ex/",
+    "https://restock-collector.com/pokemon/coffret/me2-5-heros-transcendants-coffret-roitiflam-ex/"
    ],
    "max_fiches": 12
   },
@@ -870,9 +874,15 @@
   "evolutions prismatiques": "Évolutions Prismatiques",
   "evolution prismatique": "Évolutions Prismatiques",
   "prismatic evolutions": "Évolutions Prismatiques",
-  "chaos ascendant": "Chaos Ascendant",
-  "chaos rising": "Chaos Ascendant",
   "heros transcendants": "Héros Transcendants",
-  "rivalites destinees": "Rivalités Destinées"
+  "rivalites destinees": "Rivalités Destinées",
+  "hero transcendant": "Héros Transcendants",
+  "ascended heroes": "Héros Transcendants",
+  "destined rivals": "Rivalités Destinées",
+  "foudre noire": "Foudre Noire",
+  "black bolt": "Foudre Noire",
+  "flamme blanche": "Flamme Blanche",
+  "flammes blanches": "Flamme Blanche",
+  "white flare": "Flamme Blanche"
  }
 }

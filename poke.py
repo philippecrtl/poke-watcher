@@ -205,7 +205,7 @@ def decouvrir(cl, b, mem):
 
 def api_woo(cl, base):
     offres = []
-    for q in ("pokemon", "anniversaire", "151"):
+    for q in ("pokemon", "anniversaire", "151", "transcendants"):
         url = f"{base}/?rest_route=/wc/store/v1/products&per_page=60&search={urllib.parse.quote(q)}"
         for p in json.loads(cl.get(url)):
             px = p.get("prices") or {}
@@ -230,7 +230,7 @@ def api_shopify(cl, coll):
 def api_auto(cl, b, mem):
     """Reconnaît la plateforme de la boutique (Shopify, WooCommerce, autre) puis lit son catalogue."""
     base = b["auto"]
-    if time.time() - mem.get("plateforme_t", 0) > 86400:
+    if time.time() - mem.get("plateforme_t", 0) > 86400 or mem.get("series_v") != sorted(CFG["series"]):
         mem["plateforme"], mem["collections"] = "liens", []
         try:
             cols = json.loads(cl.get(base + "/collections.json?limit=250"))["collections"]
@@ -238,13 +238,13 @@ def api_auto(cl, b, mem):
             def rang(x):
                 n = norm(x["title"] + " " + x["handle"])
                 if re.search(r"japon|coree|korea|chin|one piece|lorcana|magic|yu gi|accessoire", n): return 9
-                return next((i for i, m in enumerate((r"\b30 ?(ans|e|eme|th)|anniversaire", r"\b151\b|prismati|chaos", r"pokemon.*(scell|coffret|etb)|^etb|coffret", r"pokemon")) if re.search(m, n)), 9)
+                return next((i for i, m in enumerate((r"\b30 ?(ans|e|eme|th)|anniversaire", r"\b151\b|prismati|transcendant|foudre noire|flammes? blanche", r"pokemon.*(scell|coffret|etb)|^etb|coffret", r"pokemon")) if re.search(m, n)), 9)
             mem["collections"] = [x["handle"] for x in sorted(cols, key=rang) if rang(x) < 9][:4] or ["all"]
         except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError):
             try:
                 if api_woo(cl, base) is not None: mem["plateforme"] = "woo"
             except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError): pass
-        mem["plateforme_t"] = time.time()
+        mem["plateforme_t"], mem["series_v"] = time.time(), sorted(CFG["series"])
     if mem["plateforme"] == "woo": return api_woo(cl, base)
     if mem["plateforme"] == "shopify":
         vues = {}
@@ -369,7 +369,7 @@ def commandes(etat):
             envoyer(f"Dernier passage : {etat.get('passage', 'aucun')}\n\n" + "\n\n".join(
                 f"{ICONES.get(k, '⚪')} <b>{k} ({len(v)})</b>\n{html.escape(', '.join(v))}" for k, v in sorted(par.items(), key=lambda x: x[0] != "ok")))
         elif c == "/produits":
-            envoyer("\n".join(f"• {p['type']}{' (151, Prismatiques, Chaos Ascendant…)' if p['serie'] == 'recherchee' else ''} : max {seuil(etat, p):.2f} €" for p in CFG["produits"]))
+            envoyer("\n".join(f"• {p['type']}{' (151, Prismatiques, Héros Transcendants…)' if p['serie'] == 'recherchee' else ''} : max {seuil(etat, p):.2f} €" for p in CFG["produits"]))
         elif c == "/seuil":
             envoyer(regler_seuil(etat, mots[1:]))
         else: envoyer("Commande inconnue. Essaie /status ou /test.")
@@ -421,7 +421,7 @@ BONUS = {"upc": 40, "etb": 30, "bundle": 25, "figurine": 15, "metamorph": 15, "e
 def interet(o, p, b, nom, anglais):
     """Plus c'est haut, mieux c'est : écart au retail, puis type, série, langue et fiabilité."""
     n = BONUS.get(famille(p), 0) - ((o["prix"] / p["retail"] - 1) * 100 if p["retail"] else 20)
-    if re.search(r"30 ans|151|Prismatiques", nom): n += 15
+    if re.search(r"30 ans|151|Prismatiques|Transcendants|Foudre|Flamme", nom): n += 15
     if anglais: n -= 12
     if b.get("pays") == "CH": n -= 12
     if b.get("comparateur"): n -= 8
@@ -475,7 +475,7 @@ def traiter(etat, b, offres, maintenant):
         if not bon: s["dispo"] = False; continue
         vend = o.get("vendeur")
         if b.get("marketplace") and vend and norm(b["nom"]).split()[-1] not in norm(vend): s["bon"] = False; continue
-        anglais = re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|chaos rising|prismatic)\b", norm(o["titre"])) is not None
+        anglais = re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|ascended heroes|black bolt|white flare|prismatic)\b", norm(o["titre"])) is not None
         infos = [DRAPEAU.get(b.get("pays"), ""), "anglais ?" if anglais else "",
                  {"preorder": "précommande", "presale": "précommande", "instoreonly": "en magasin seulement"}.get(o["dispo"], ""),
                  "via comparateur, à vérifier" if b.get("comparateur") else "", "marketplace : vérifie le vendeur" if b.get("marketplace") and not vend else ""]
@@ -558,7 +558,7 @@ def main(dossier):
     # Les rumeurs d'abord : c'est la source la plus rapide.
     flux = {s["nom"]: rumeurs(etat, s, dt.datetime.now(PARIS).strftime("%H:%M")) for s in CFG["rumeurs"]}
     mems = etat.setdefault("mem", {})
-    if etat.get("top_v") != CFG.get("top_v"): etat["top_v"], etat["top_demande"] = CFG.get("top_v"), True
+    if etat.get("top_v") != CFG.get("top_v"): etat["top_v"], etat["top_demande"], etat["offres"] = CFG.get("top_v"), True, {}
     if etat.get("top_demande"):                  # classement demandé : on relit toutes les boutiques
         for m in mems.values(): m["visite"] = 0
     with cf.ThreadPoolExecutor(50) as ex:

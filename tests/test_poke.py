@@ -80,10 +80,10 @@ class T(unittest.TestCase):
     def test_gamme(self):
         c = lambda t: (poke.classer(t) or {}).get("type")
         for titre, attendu in {"Pokémon Coffret Collection Classeur - 30e Anniversaire": "Classeur 30 ans", "Pokémon Mini Tin 30ᵉ Anniversaire (FR)": "Mini Tin 30 ans",
-                "Pokémon Display Chaos Ascendant ME04 36 Boosters": "Display", "Pokémon Demi Display 18 boosters ME04 Chaos Ascendant": "Demi-display",
-                "Pokémon Tripack Chaos Ascendant Reptincel": "Tripack", "Booster Pokémon ME04 Chaos Ascendant": "Booster", "Pokémon 151 Bundle 6 boosters": "Bundle",
+                "Pokémon Display Héros Transcendants ME04 36 Boosters": "Display", "Pokémon Demi Display 18 boosters ME04 Héros Transcendants": "Demi-display",
+                "Pokémon Tripack Héros Transcendants Reptincel": "Tripack", "Booster Pokémon ME04 Héros Transcendants": "Booster", "Pokémon 151 Bundle 6 boosters": "Bundle",
                 "Pokémon Pokébox 30e Anniversaire Amphinobi-ex": "Pokébox 30 ans", "Pokémon Dracaufeu 151/165": None, "Pokémon Display 151 sv2a japonais": None,
-                "Pokémon Coffret Dresseur d'Élite 30e Anniversaire + Protection Acrylique": None, "Pokémon Nuit Noire Display 36 boosters": None}.items():
+                "Pokémon Coffret Dresseur d'Élite 30e Anniversaire + Protection Acrylique": None, "Pokémon Nuit Noire Display 36 boosters": None, "Pokémon Bundle Chaos Ascendant ME04": None, "Pokémon ETB Foudre Noire": "ETB", "Pokémon Coffret Dresseur d'Élite Flamme Blanche": "ETB", "Pokemon - Collect 151 Journey - 15 Boosters Display": None}.items():
             self.assertEqual(c(titre), attendu, titre)
         self.assertEqual(poke.libelle(poke.classer("Pokémon ETB Évolutions Prismatiques"), "Pokémon ETB Évolutions Prismatiques"), "ETB Évolutions Prismatiques")
 
@@ -104,7 +104,7 @@ class T(unittest.TestCase):
 
     def test_classement(self):
         f = lambda titre, prix, u: {"titre": titre, "prix": prix, "url": "https://t/" + u, "stock": True, "dispo": "instock", "vendeur": None}
-        o = [f("Booster Pokémon Chaos Ascendant", 6.99, "b"), f("Pokémon ETB 30 ans", 85, "e2"), f("Pokémon ETB 30 ans", 56, "e1"), f("Pokémon UPC 30 ans", 230, "u"), f("Pokémon ETB 30 ans", 80, "e3")]
+        o = [f("Booster Pokémon Héros Transcendants", 6.99, "b"), f("Pokémon ETB 30 ans", 85, "e2"), f("Pokémon ETB 30 ans", 56, "e1"), f("Pokémon UPC 30 ans", 230, "u"), f("Pokémon ETB 30 ans", 80, "e3")]
         with mock.patch.object(poke, "envoyer", return_value=True) as e:
             poke.FILE.clear(); etat = {}; poke.traiter(etat, B, o, "12:00"); poke.vider_file(etat); poke.envoyer_top(etat)
         self.assertEqual(e.call_count, 2)
