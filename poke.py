@@ -30,6 +30,7 @@ def a_mot(texte, mot):
 def classer(titre):
     """Renvoie la règle du produit, ou None s'il ne nous intéresse pas."""
     t = norm(titre)
+    if re.search(r"[🇨🇯🇰][🇳🇵🇷]|\b\d{3} ?/ ?\d{3}\b", titre): return None      # versions asiatiques, cartes à l'unité
     if "pokemon" not in t or any(a_mot(t, m) for m in CFG["exclure"]):
         return None
     trente = re.search(r"\b30 ?(ans|e|eme|th)\b", t) is not None
@@ -54,6 +55,7 @@ def prix(v):
 
 
 def http(url, timeout=10, vide_ok=False):
+    url = urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "fr-FR,fr;q=0.9"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -407,7 +409,9 @@ def traiter(etat, b, offres, maintenant):
         nom = libelle(p, titre + " " + o["url"].replace("-", " "))
         if o["prix"] and (o.get("devise") or b.get("devise")) == "CHF": o = {**o, "prix": round(o["prix"] * CHF[0], 2)}
         s = suivis.setdefault(o["url"], {"alerte": 0, "dispo": False})
-        bon = bool(o["stock"] and o["prix"] and o["prix"] <= seuil(etat, p))
+        # Un prix sous la moitié du retail est presque toujours une erreur de lecture ou une arnaque.
+        bon = bool(o["stock"] and o["prix"] and (p["retail"] or 0) * 0.5 <= o["prix"] <= seuil(etat, p))
+        if b.get("magasin_30ans") and "30 ans" in nom: bon = False
         s.update(boutique=b["nom"], titre=o["titre"][:120], type=nom, prix=o["prix"], stock=o["stock"], vu=maintenant)
         if not bon: s["dispo"] = False; continue
         if s["dispo"] or time.time() - s["alerte"] < 1800 or etat.get("pause"): continue
@@ -426,6 +430,7 @@ def traiter(etat, b, offres, maintenant):
         nature = {"preorder": "📦 PRÉCOMMANDE (vérifie la date)", "presale": "📦 PRÉCOMMANDE (vérifie la date)",
                   "instoreonly": "🏬 EN MAGASIN SEULEMENT"}.get(o["dispo"], "🚨 CONFIRMÉ EN STOCK")
         if b.get("comparateur"): nature, ligne = "🟡 SIGNALÉ PAR UN COMPARATEUR (à vérifier)", "Vendeur : voir la fiche"
+        if re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|chaos rising|prismatic)\b", norm(o["titre"])): nom += " (version anglaise ?)"
         texte = (f"<b>{nature}</b>\n<b>{html.escape(nom)}</b> · {o['prix']:.2f} € ({ecart})\n"
                  f"{html.escape(o['titre'][:150])}\nBoutique : {html.escape(b['nom'])} {pays}\n{html.escape(ligne)}\n"
                  f"{'Suisse : livraison en France et douane à vérifier' if b.get('pays') == 'CH' else 'Livraison en France à vérifier' if pays else 'Livraison ou retrait : à vérifier sur la fiche'}\n"

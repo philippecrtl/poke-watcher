@@ -56,7 +56,8 @@
   {
    "type": "Figurine Mew / Mewtwo 30 ans",
    "mots": [
-    "figurine"
+    "figurine",
+    "figure"
    ],
    "serie": "30 ans",
    "retail": 49.99
@@ -308,7 +309,9 @@
   "dragon ball",
   "naruto",
   "gundam",
-  "riftbound"
+  "riftbound",
+  "first partner",
+  "premiers partenaires"
  ],
  "boutiques": [
   {
@@ -792,7 +795,8 @@
    "nom": "Chococards",
    "groupe": "D",
    "auto": "https://chococards.be",
-   "pays": "BE"
+   "pays": "BE",
+   "magasin_30ans": true
   },
   {
    "nom": "Le Réservoir",
