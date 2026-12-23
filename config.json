@@ -40,6 +40,15 @@
    "retail": 35.99
   },
   {
+   "type": "Mini Tin 30 ans",
+   "mots": [
+    "mini tin",
+    "mini boite"
+   ],
+   "serie": "30 ans",
+   "retail": 14.99
+  },
+  {
    "type": "Pokébox 30 ans",
    "mots": [
     "pokebox",
@@ -355,7 +364,10 @@
   "dice",
   "carte promo",
   "promo card",
-  "single"
+  "single",
+  "vampire",
+  "warhammer",
+  "digimon"
  ],
  "boutiques": [
   {
@@ -1505,7 +1517,8 @@
    "nom": "Voodoo Child Cards",
    "groupe": "D",
    "auto": "https://www.voodoochildcards.fr",
-   "verif": true
+   "avis": "100 % sur Cardmarket",
+   "cle": true
   },
   {
    "nom": "Archi Chouette",
@@ -1694,18 +1707,6 @@
    "verif": true
   },
   {
-   "nom": "THX Card (Metz)",
-   "groupe": "D",
-   "auto": "https://thxcard.fr",
-   "verif": true
-  },
-  {
-   "nom": "TopoWTCG (Metz)",
-   "groupe": "D",
-   "auto": "https://topowtcg.fr",
-   "verif": true
-  },
-  {
    "nom": "Plaza TCG (Montévrain)",
    "groupe": "D",
    "auto": "https://plazatcg.com",
@@ -1715,12 +1716,6 @@
    "nom": "Cartapapa (Montpellier)",
    "groupe": "D",
    "auto": "https://cartapapa.fr",
-   "verif": true
-  },
-  {
-   "nom": "Mastodonte (Avignon)",
-   "groupe": "D",
-   "auto": "https://mastodonte.shop",
    "verif": true
   },
   {
@@ -1805,12 +1800,6 @@
    "nom": "Palette de Jeux (Versailles)",
    "groupe": "D",
    "auto": "https://www.lapalettedejeux.fr",
-   "verif": true
-  },
-  {
-   "nom": "Maxxi Games",
-   "groupe": "D",
-   "auto": "https://www.maxxi-games.fr",
    "verif": true
   },
   {

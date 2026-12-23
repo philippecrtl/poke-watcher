@@ -158,6 +158,10 @@ class T(unittest.TestCase):
         with mock.patch.object(poke.Client, "get", return_value=poke.json.dumps([p("Display Pokémon Aura Seeker m7 Japonais"), p("Pokémon Coffret ex 30 ans")])): o = poke.api_woo(poke.Client({}), "https://w")
         self.assertEqual([x["prix"] for x in o[:2]], [69.9, 39.9])
 
+    def test_woo_autre_jeu(self):
+        p = lambda n, c: {"name": n, "permalink": "https://w/p", "is_in_stock": True, "prices": {"price": "3200"}, "categories": [{"name": c}]}
+        with mock.patch.object(poke.Client, "get", return_value=poke.json.dumps([p("TES Bundle 30ème Anniversaire", "Jeux"), p("Bundle 30ème Anniversaire", "Pokémon")])): self.assertEqual(len(poke.api_woo(poke.Client({}), "https://w")), 4)
+
     def test_faux_positifs(self):
         etat, f = {}, lambda t, p, u: {"titre": t, "prix": p, "url": "https://t/" + u, "stock": True, "dispo": "", "vendeur": None}
         poke.FILE.clear(); poke.traiter(etat, B, [f("Pokémon Display 30th Celebration M6a Indonésien japon", 82, "i"), f("Pokémon 151: Mew Coin (Ultra-Premium Collection)", 2.74, "c"), f("Pokémon UPC 151", 3, "z")], "12:00")

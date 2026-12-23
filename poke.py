@@ -236,6 +236,8 @@ def api_woo(cl, base):
         url = f"{base}/?rest_route=/wc/store/v1/products&per_page=60&search={urllib.parse.quote(q)}"
         for p in json.loads(cl.get(url)):
             px = p.get("prices") or {}
+            rayon = norm(" ".join([p["name"], p.get("permalink") or ""] + [c.get("name", "") for c in (p.get("categories") or []) + (p.get("tags") or [])]))
+            if "pokemon" not in rayon: continue            # « bundle 30e anniversaire » existe aussi pour d'autres jeux
             val = prix(px.get("price"))
             fourchette = px.get("price_range") or {}      # options 10, 15 ou 30 boosters : seul le prix le plus haut est sûr d'être celui du display entier
             if fourchette.get("max_amount") and re.search(r"display|\b(20|30|36) boosters", norm(p["name"])): val = prix(fourchette["max_amount"])
