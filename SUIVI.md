@@ -66,3 +66,5 @@
 23/12, 14h : date de livraison visible sur les précommandes lointaines, +2 boutiques (Kuro Star, SHCards), PikaPlasma retirée (site disparu), 2 flux de rumeurs morts retirés.
 
 23/12, 14h30 : Mint2Play a répondu (jamais reçu d'UPC) : sortie de /contact (réglage « contacte »), fiches toujours surveillées.
+
+23/12, 20h30 : +Pikoba (NL, UPC en précommande), Next Hobby n'a plus que Mentali.

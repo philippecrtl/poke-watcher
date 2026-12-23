@@ -548,7 +548,8 @@
     "pokemon 30",
     "ultra premium"
    ],
-   "rythme": 1800
+   "rythme": 1800,
+   "note": "Mentali seulement (23/12)"
   },
   {
    "nom": "UltraJeux",
@@ -2037,6 +2038,20 @@
    "nom": "SHCards",
    "auto": "https://shcards.com",
    "verif": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Pikoba",
+   "pays": "NL",
+   "langue": "anglais",
+   "cle": true,
+   "insta": "pikobatcg",
+   "tel": "+31 6 45226822",
+   "fiches": [
+    "https://pikoba.com/product/30th-celebration-ultra-premium-collection-day",
+    "https://pikoba.com/product/30th-celebration-ultra-premium-collection-night"
+   ],
+   "note": "précommande, arrivée prévue 30-31/12 · avis 4,8/5 (48)"
   }
  ],
  "rumeurs": [
