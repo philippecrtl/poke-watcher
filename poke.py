@@ -45,6 +45,22 @@ def classer_japon(titre, boutique_japon=False):
     return None
 
 
+UPC30 = r"noctali|mentali|umbreon|espeon|\b(day|night) out\b|\b(soiree|journee)\b"
+EAN_UPC = r"1962141(55336|55398|44903|55329)"        # Mentali FR, Noctali FR, Noctali EN, Mentali EN
+
+
+def est_upc30(t):
+    """Certaines boutiques écrivent « UPC Noctali » ou seulement le code-barres, sans « 30 ans »."""
+    return re.search(EAN_UPC, t) is not None or re.search(r"\bupc\b|ultra pre(m|n)ium", t) is not None and re.search(UPC30, t) is not None
+
+
+def version(titre):
+    """Noctali / Mentali d'après le titre d'une UPC 30 ans."""
+    t = norm(titre)
+    n, m = re.search(r"noctali|umbreon|\bnight\b|\bnuit\b|\bsoiree\b|55398|44903", t), re.search(r"mentali|espeon|\bday\b|\bjour(nee)?\b|55336|55329", t)
+    return "Noctali ou Mentali" if n and m else "Noctali" if n else "Mentali" if m else ""
+
+
 def classer(titre):
     """Renvoie la règle du produit, ou None s'il ne nous intéresse pas."""
     t = norm(titre)
@@ -52,11 +68,11 @@ def classer(titre):
     if a_mot(t, "display") and re.search(r"\bmini (tin|boite)s?\b", t): return None      # lots de Mini Tins
     if "pokemon" not in t or any(a_mot(t, m) for m in CFG["exclure"]):
         return None
-    trente = re.search(r"\b30 ?(ans|e|eme|th|o|years|anniversary|aniversario|anniversario)\b", t) is not None
+    trente = re.search(r"\b30 ?(ans|e|eme|th|o|years|anniversary|aniversario|anniversario)\b", t) is not None or est_upc30(t)
     for p in CFG["produits"]:
         if p["serie"] == "30 ans" and not trente: continue
         if p["serie"] == "recherchee" and not any(a_mot(t, s) for s in CFG["series"]): continue
-        if any(a_mot(t, m) for m in p["mots"]):
+        if any(a_mot(t, m) for m in p["mots"]) or p["type"] == "UPC 30 ans" and est_upc30(t):
             return p
     return None
 
@@ -161,7 +177,28 @@ def meta(page, nom):
             if m: return html.unescape(m.group(1))
 
 
+HORS_LIGNE = r"^(produit )?(en )?(rupture( de stock)?|epuise|indisponible|sold out|out of stock|uitverkocht|niet op voorraad|ausverkauft|non disponible)$"
+ACHETER = r"ajouter au (panier|chariot)|add to (cart|basket|bag)|(in|aan) (de |het |mijn )?(winkel(wagen|mand)|warenkorb)|toevoegen aan|precommander|pre ?order|acheter"
+
+
+def bouton_rupture(page):
+    """Vrai si le premier bouton d'achat après le titre dit « rupture » : certains catalogues se disent en stock alors que la fiche ne vend rien."""
+    corps = re.sub(r"<(script|style|template)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    h1 = re.search(r"</h1>", corps, re.I)
+    for b in re.findall(r"<button\b[^>]*>(.*?)</button>", corps[h1.end():] if h1 else corps, re.S | re.I):
+        t = norm(re.sub(r"<[^>]+>", " ", b))
+        if re.search(HORS_LIGNE, t): return True
+        if re.search(ACHETER, t): return False
+    return False
+
+
 def lire_fiche(page, url):
+    o = lire_donnees(page, url)
+    if o["stock"] and bouton_rupture(page): o.update(stock=False, dispo="outofstock")
+    return o
+
+
+def lire_donnees(page, url):
     """Offre lue sur une fiche. stock = True/False, ou None si illisible."""
     titre = meta(page, "og:title") or html.unescape((re.findall(r"<title[^>]*>(.*?)</title>", page, re.S | re.I) or [""])[0]).strip()
     for o in ld_objets(page):
@@ -321,14 +358,17 @@ def visiter_restock(cl, b, mem):
         pages = [u for n, u in re.findall(r"^- \[(.+?)\]\((https://restock-collector\.com/pokemon/[^)\s]+)\)", cl.get(b["restock"]), re.M) if classer("Pokémon " + n)]
         if pages: mem["pages"], mem["catalogue_t"] = list(dict.fromkeys(pages)), time.time()
     pages = mem.get("pages") or []
-    offres, lues, debut = [], 0, mem.get("tour", 0) % max(1, len(pages))
-    for u in (pages[debut:] + pages[:debut])[:b.get("max_fiches", 14)]:
+    fixes = [u for u in pages if re.search(r"30e?-?an.*ultra-premium|ultra-premium.*30", u)]
+    pages = [u for u in pages if u not in fixes]
+    offres, lues, debut = [], -len(fixes), mem.get("tour", 0) % max(1, len(pages))
+    for u in fixes + (pages[debut:] + pages[:debut])[:max(1, b.get("max_fiches", 14) - len(fixes))]:
         try: offres += lire_restock(cl.get(u))
         except TimeoutError: break
         except (Interdit, urllib.error.HTTPError): pass
         lues += 1
-    mem["tour"] = debut + lues
-    return ("ok" if lues else "vide"), f"{len(pages)} produits suivis, {lues} pages lues ce tour, {len(offres)} offres en stock", offres
+    mem["tour"] = debut + max(0, lues)
+    lues += len(fixes)
+    return ("ok" if lues else "vide"), f"{len(pages) + len(fixes)} produits suivis (dont {len(fixes)} UPC lues à chaque tour), {lues} pages lues ce tour, {len(offres)} offres en stock", offres
 
 
 def bloquer(mem, e):
@@ -469,8 +509,9 @@ def commandes(etat):
         if not moi:
             if not envoyer(f"Ton identifiant : <code>{chat}</code>\nAjoute-le dans les secrets GitHub sous le nom TELEGRAM_CHAT_ID.", chat=chat): return
         elif chat != moi: continue
-        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /top /tout (ou /tout upc) /presque /abimes /ignores /status /produits /seuil /pause /reprendre /test")
+        elif c in ("/start", "/test"): envoyer("✅ Le bot fonctionne. Commandes : /upc /top /tout (ou /tout upc) /presque /abimes /ignores /status /produits /seuil /pause /reprendre /test")
         elif c == "/top": etat["top_demande"] = True
+        elif c == "/upc": etat.setdefault("listes_demandees", []).append([c, norm(" ".join(mots[1:]))])
         elif c in ("/tout", "/trouvailles", "/presque", "/abimes"): etat.setdefault("listes_demandees", []).append([c, norm(" ".join(mots[1:]))])
         elif c == "/ignores": envoyer(liste_ignores(etat, "effacer" in norm(" ".join(mots[1:]))))
         elif c == "/pause": etat["pause"] = True; envoyer("⏸ Alertes en pause. /reprendre pour relancer.")
@@ -486,6 +527,14 @@ def commandes(etat):
             envoyer(regler_seuil(etat, mots[1:]))
         else: envoyer("Commande inconnue. Essaie /status ou /test.")
     if dernier is not None: tg("getUpdates", offset=dernier + 1, timeout=0)
+
+
+MENU = {"upc": "UPC 30 ans en stock, la moins chère en haut", "top": "Les meilleures offres du moment", "tout": "Toutes les offres sous tes seuils", "presque": "Juste au-dessus des seuils", "abimes": "Boîtes ou scellages abîmés",
+        "seuil": "Voir ou régler les seuils", "ignores": "Ce que tu as ignoré", "status": "État des boutiques", "pause": "Couper les alertes", "reprendre": "Relancer les alertes"}
+
+
+def installer_menu(etat):
+    if etat.get("menu") != list(MENU) and tg("setMyCommands", commands=[{"command": k, "description": v} for k, v in MENU.items()]) is not None: etat["menu"] = list(MENU)
 
 
 def marges(etat):
@@ -519,6 +568,7 @@ def regler_seuil(etat, mots):
 
 # ---------- Alertes ----------
 FILE = []
+DEMENTI = 3600                              # une fiche qui contredit le catalogue de sa boutique fait foi pendant 1 h
 FRAICHEUR = 5400                            # une offre non relue depuis 1 h 30 n'est plus montrée
 
 
@@ -580,6 +630,40 @@ def prioritaire(etat, s):
     return fam in CFG["prioritaires"] or "Foudre" in s["type"] and fam not in ("coffret", "booster") or bool(s.get("ref") and s["prix"] <= s["ref"] * 0.85)
 
 
+def upc_en_stock(etat):
+    """UPC 30 ans achetables maintenant, de la moins chère à la plus chère, port compris."""
+    l = [(u, s) for u, s in etat.get("offres", {}).items() if s.get("type") == "UPC 30 ans" and s.get("stock") and s.get("total") and not s.get("ecarte")
+         and time.time() - s.get("t", 0) < FRAICHEUR and time.time() - s.get("dementi", 0) > DEMENTI and hote(u) not in etat.get("hotes_refuses", {}) and u not in etat.get("ignores", {})]
+    return sorted(l, key=lambda x: x[1]["total"])
+
+
+def sonne(etat, u, s):
+    """Une UPC ne sonne que si elle est dans les 4 moins chères ou sous 300 € ; les autres restent dans /upc et le résumé."""
+    if not prioritaire(etat, s): return False
+    return s["type"] != "UPC 30 ans" or s["prix"] <= 300 or sum(x["total"] < s["total"] for v, x in upc_en_stock(etat) if v != u) < 4
+
+
+def contexte_upc(etat, u, s):
+    if s["type"] != "UPC 30 ans": return ""
+    autres = [(v, x) for v, x in upc_en_stock(etat) if v != u]
+    if not autres: return "\n🥇 Seule UPC en stock que je vois en ce moment"
+    v, x = autres[0]
+    if s["total"] <= x["total"]: return f"\n🥇 La moins chère en ce moment (la suivante : {x['total']:.2f} € port compris chez {html.escape(x['boutique'])})"
+    return f"\n{sum(y['total'] < s['total'] for _, y in autres) + 1}e moins chère · la 1re : <a href=\"{html.escape(v)}\">{x['total']:.2f} € chez {html.escape(x['boutique'])}</a>"
+
+
+def envoyer_upc(etat, filtre=""):
+    """/upc, /upc noctali, /upc francais, /upc noctali anglais."""
+    mots = ["anglais" if m in ("en", "anglaise") else "francais" if m in ("fr", "vf", "francaise") else m for m in filtre.split()]
+    l = [(u, s) for u, s in upc_en_stock(etat) if all(m in norm(f"{s.get('version', '')} {s.get('langue', '')} {s['titre']} {s['boutique']}") for m in mots)]
+    suivies = sum(s.get("type") == "UPC 30 ans" and time.time() - s.get("t", 0) < FRAICHEUR for s in etat.get("offres", {}).values())
+    if not l: return envoyer(f"Aucune UPC 30 ans en stock{' pour « ' + html.escape(filtre) + ' »' if filtre else ''}. Je surveille {suivies} fiches.")
+    lignes = [f"{i}. {'🟢' if s['bon'] else '⚪'} <b>{'' if s.get('port_sur') else '≈ '}{s['total']:.0f} €</b> · <a href=\"{html.escape(u)}\">{s.get('version') or 'UPC'} {s.get('langue', '')}</a> · {html.escape(s['boutique'])}"
+              + (" · 📦 abîmée" if s.get("abime") else "") + (" · avis à vérifier" if "vérifier" in s["infos"] else "") + (" · livraison France ?" if "à confirmer" in s["infos"] else "") for i, (u, s) in enumerate(l[:25], 1)]
+    return envoyer(f"👑 <b>UPC 30 ans en stock ({len(l)})</b>\nPort compris, la moins chère en haut. Prix magasin : 229,99 €\n🟢 sous ton seuil · ⚪ au-dessus\n\n" + "\n".join(lignes)
+                   + f"\n\nJe surveille {suivies} fiches UPC. Exemples : /upc noctali, /upc français")
+
+
 def verifier(u, s):
     """Relit la fiche juste avant de sonner. True = confirmée, False = fausse, None = illisible."""
     if s.pop("frais", None): return True
@@ -591,13 +675,16 @@ def verifier(u, s):
     return True if o["stock"] and o["prix"] else None
 
 
+def nom_long(s): return " ".join(x for x in ("UPC", s.get("version"), "30 ans", s.get("langue")) if x) if s["type"] == "UPC 30 ans" else s["type"]
+
+
 def alerter(etat, u, s, sur):
     cle = hashlib.md5(u.encode()).hexdigest()[:12]
     b = etat.setdefault("boutons", {}); b[cle] = u
     for k in list(b)[:-300]: del b[k]
     baisse = s.pop("baisse", None)
-    texte = (f"{'📉 <b>Baisse de prix</b> : ' + format(baisse, '.2f') + ' € → ' if baisse else '🚨 '}<b>{html.escape(s['type'])} · {s['prix']:.2f} €</b> ({s['ecart']})"
-             f"{ligne_port(s)}\n<a href=\"{html.escape(u)}\">{html.escape(html.unescape(s['titre'])[:90])}</a>\n{html.escape(s['boutique'])}{s['infos']}\n"
+    texte = (f"{'📉 <b>Baisse de prix</b> : ' + format(baisse, '.2f') + ' € → ' if baisse else '🚨 '}<b>{html.escape(nom_long(s))} · {s['prix']:.2f} €</b> ({s['ecart']})"
+             f"{ligne_port(s)}\n<a href=\"{html.escape(u)}\">{html.escape(html.unescape(s['titre'])[:90])}</a>\n{html.escape(s['boutique'])}{s['infos']}{contexte_upc(etat, u, s)}\n"
              + (f"✅ Fiche revérifiée à {dt.datetime.now(PARIS):%H:%M}" if sur else "⚠️ Fiche impossible à revérifier : regarde bien stock et prix")
              + (f"\n⚠️ Plusieurs options, jusqu'à {s.pop('options'):.2f} € : vérifie laquelle est à ce prix" if s.get("options") else ""))
     return envoyer(texte, clavier=[[{"text": "🛒 Ouvrir la fiche", "url": u}], [{"text": "🙈 Ignorer", "callback_data": "i:" + cle}, {"text": "🚫 Boutique", "callback_data": "b:" + cle}, {"text": "✅ Acheté", "callback_data": "a:" + cle}]])
@@ -605,7 +692,7 @@ def alerter(etat, u, s, sur):
 
 def vider_file(etat):
     """Produits prioritaires : une alerte chacun, revérifiée. Le reste : résumé du soir."""
-    prio, attente = [x for x in FILE if prioritaire(etat, x[1])], etat.setdefault("resume", {})
+    prio, attente = [x for x in FILE if sonne(etat, *x)], etat.setdefault("resume", {})
     for u, s in FILE:
         if (u, s) not in prio: attente[u] = time.time(); s.update(dispo=True, prix_alerte=s["prix"]); s.pop("baisse", None); s.pop("frais", None)
     FILE.clear()
@@ -614,7 +701,7 @@ def vider_file(etat):
     with cf.ThreadPoolExecutor(8) as ex: verdicts = list(ex.map(lambda x: verifier(*x), prio[:16])) + [None] * len(prio[16:])
     bonnes = []
     for (u, s), v in zip(prio, verdicts):
-        if v is False: s.update(bon=False, dispo=False, alerte=time.time()); s.pop("baisse", None); DIAG.append(f"écartée à la revérification : {s['type']} {s['prix']} {s['boutique']}")
+        if v is False: s.update(bon=False, dispo=False, alerte=time.time(), dementi=time.time()); s.pop("baisse", None); DIAG.append(f"écartée à la revérification : {s['type']} {s['prix']} {s['boutique']}")
         else: bonnes.append((u, s, v))
     for u, s, v in bonnes[:6]:
         if alerter(etat, u, s, v): s.update(dispo=True, alerte=time.time(), prix_alerte=s["prix"])
@@ -666,10 +753,23 @@ DIRECTES = {hote(next(iter([b.get("auto") or b.get("shopify") or b.get("woo") or
             for b in CFG["boutiques"] if not b.get("comparateur")}
 
 
+def lire_arnaques(etat):
+    """Deux fois par jour : boutiques signalées comme fausses par la communauté (Pokescam). Plus aucune alerte dessus."""
+    a = etat.setdefault("arnaques", {"t": 0, "sites": []})
+    if time.time() - a["t"] < 43200: return
+    try:
+        lus = set(re.findall(r'pokescam\.com/arnaques/([a-z0-9-]+-[a-z]{2,})/', Client(etat.setdefault("mem", {}).setdefault("pokescam", {})).get("https://pokescam.com/arnaques/")))
+        if lus: a.update(t=time.time(), sites=sorted(set(a["sites"]) | lus))
+    except Exception as e: a["t"] = time.time() - 39600; DIAG.append(f"liste des arnaques : {type(e).__name__} {str(e)[:60]}")
+
+
+def arnaque(etat, u): return hote(u).replace(".", "-") in etat.get("arnaques", {}).get("sites", [])
+
+
 def traiter(etat, b, offres, maintenant):
     suivis = etat.setdefault("offres", {})
     for o in offres:
-        if hote(o["url"]) in ECARTES or hote(o["url"]) in etat.get("hotes_refuses", {}) or o["url"] in etat.get("ignores", {}): continue
+        if hote(o["url"]) in ECARTES or hote(o["url"]) in etat.get("hotes_refuses", {}) or o["url"] in etat.get("ignores", {}) or arnaque(etat, o["url"]): continue
         connue = DIRECTES.get(hote(o["url"])) if b.get("comparateur") else None
         # Boutique déjà lue en direct avec succès : sa propre page fait foi, pas le comparateur.
         if connue and etat.get("sante", {}).get(connue, {}).get("statut") == "ok": continue
@@ -685,6 +785,8 @@ def traiter(etat, b, offres, maintenant):
         if o["prix"] and (o.get("devise") or b.get("devise")) == "CHF": o = {**o, "prix": round(o["prix"] * CHF[0], 2)}
         if (o.get("devise") or "EUR") not in ("EUR", "CHF"): continue
         s = suivis.setdefault(o["url"], {"alerte": 0, "dispo": False})
+        if o.get("frais"): s["dementi"] = 0 if o["stock"] else time.time()
+        elif o["stock"] and time.time() - s.get("dementi", 0) < DEMENTI: o = {**o, "stock": False}
         # Un prix sous la moitié du retail est presque toujours une erreur de lecture ou une arnaque.
         maxi, vend = seuil(etat, p), o.get("vendeur")
         plancher = p["retail"] * 0.5 if p["retail"] else maxi * 0.4
@@ -699,7 +801,12 @@ def traiter(etat, b, offres, maintenant):
         frais, s["port_sur"] = port(b, o["prix"])
         s["total"] = round(o["prix"] + frais, 2)
         japon = p["serie"] == "japon"
-        anglais = not japon and re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|ingles|inglese|englisch|engels|eng|30th anniversary|ascended heroes|black bolt|white flare|prismatic)\b", norm(o["titre"])) is not None
+        sans_fr = re.sub(r"\ben (francais|stock|boutique|magasin|precommande)\b", " ", norm(o["titre"]))
+        francais = re.search(r"\b(francais|francaise|fr|vf)\b|🇫🇷", sans_fr + (" francais" if re.search(r"\ben francais\b|\bfrancaise?s?\b", norm(o["titre"])) or "🇫🇷" in o["titre"] else "")) is not None
+        anglais = not japon and not francais and re.search(r"\b(anglais|anglaise|english|en|vo|30th celebration|ingles|inglese|englisch|engels|eng|30th anniversary|ascended heroes|black bolt|white flare|prismatic)\b", sans_fr) is not None
+        if nom == "UPC 30 ans":
+            s["version"] = version(o["titre"] + " " + chemin)
+            s["langue"] = "anglais" if anglais or not francais and re.search(r"\b(english|umbreon|espeon|day|night|celebration|en|eng)\b|44903|55329", re.sub(r"\ben (francais|stock)\b", "", norm(o["titre"]) + " " + chemin)) else "français" if francais or re.search(r"noctali|mentali|soiree|journee|anniversaire", norm(o["titre"])) else ""
         infos = [DRAPEAU.get(b.get("pays"), ""), "📦 boîte ou scellage abîmé" if abime else "", "sans blister" if re.search(SANS_BLISTER, norm(titre) + " " + chemin) else "", "japonais" if japon else "", "anglais ?" if anglais else "", b.get("note", ""), f"avis {b['avis']}" if b.get("avis") else "",
                  "" if not b.get("pays") else "livre en France" if b.get("livre_fr") else "livraison France à confirmer",
                  "précommande" if re.search(r"pre ?order|vorbestell|reserva|preventa|precommande", norm(o["titre"] + " " + o["url"])) and o["dispo"] not in ("preorder", "presale") else "",
@@ -713,7 +820,7 @@ def traiter(etat, b, offres, maintenant):
         s.pop("frais", None)
         if o.get("frais"): s["frais"] = True
         if s["dispo"]:
-            if o["prix"] > s.setdefault("prix_alerte", o["prix"]) * 0.93: continue
+            if o["prix"] > s.setdefault("prix_alerte", o["prix"]) * (0.97 if nom == "UPC 30 ans" else 0.93): continue
             s["baisse"] = s["prix_alerte"]
         elif time.time() - s["alerte"] < 1800: continue
         FILE.append((o["url"], s))
@@ -762,7 +869,7 @@ def rumeurs(etat, src, maintenant):
         tirage = "pokemon" in t and re.search(r"\btirages?\b|\bloterie|\braffle|\binvitations?\b", t) is not None
         utile = tirage or src.get("tirages") is None and (p and (px is None or px <= seuil(etat, p))) if src.get("deals") else ("pokemon" in t and re.search(MOTS, t))
         if premier and not src.get("deals") and not (tirage and age < 86400) or etat.get("pause") or age > 86400 or not utile: continue
-        fort = tirage or bool(p and src.get("deals") and prioritaire(etat, {"type": libelle(p, titre), "prix": px or 1e9}))
+        fort = tirage or "pokemon" in t and re.search(r"\bupc\b|ultra premium", t) and re.search(r"restock|reassort|arrivage|en stock|vague|disponible", t) is not None or bool(p and src.get("deals") and prioritaire(etat, {"type": libelle(p, titre), "prix": px or 1e9}))
         envoyer(f"{'🎟 <b>TIRAGE AU SORT' if tirage else '🟡 <b>BON PLAN SIGNALÉ' if src.get('deals') else '🟡 <b>RUMEUR'}, non vérifié</b>\n{html.escape(titre)}\n"
                 + (f"{px:.2f} €{' chez ' + html.escape(chez) if chez else ''}\n" if px else "") + f"Source : {html.escape(src['nom'])} · vu à {maintenant}", lien, silence=not fort)
     mem["vus"] = vus[-200:]
@@ -776,6 +883,8 @@ def rapport(etat, flux):
          f"\nVoie rapide : {json.dumps(etat.get('rapide', {}), ensure_ascii=False)}",
          "\n| Boutique | État | Détail | Dernier succès |\n|---|---|---|---|"]
     l += [f"| {n} | {ICONES.get(s['statut'], '')} {s['statut']} | {s['detail'].replace('|', '/')} | {s.get('dernier_ok', '-')} |" for n, s in etat["sante"].items()]
+    ar = etat.get("arnaques", {}).get("sites", [])
+    l += [f"\n## Arnaques\n\n{len(ar)} sites signalés écartés. Boutiques suivies concernées : {', '.join(b['nom'] for b in CFG['boutiques'] if arnaque(etat, next(iter([b.get('auto')] if b.get('auto') else b.get('fiches') or b.get('listes') or ['']), '') or '')) or 'aucune'}"]
     l += ["\n## Rumeurs\n"] + [f"- {n} : {ICONES.get(s, '')} {s} {d}" for n, (s, d) in flux.items()]
     l += ["\n## Produits suivis\n\n| Boutique | Type | Prix | Stock | Vu |\n|---|---|---|---|---|"]
     l += [f"| {o['boutique']} | [{o['type']}]({u}) | {o['prix']} | {'oui' if o['stock'] else 'non'} | {o['vu']} |"
@@ -790,7 +899,7 @@ def enregistrer(etat, fichier):
 
 
 def repondre(etat):
-    for c, filtre in etat.pop("listes_demandees", []): envoyer_tout(etat, filtre, c)
+    for c, filtre in etat.pop("listes_demandees", []): envoyer_upc(etat, filtre) if c == "/upc" else envoyer_tout(etat, filtre, c)
     if etat.pop("top_demande", None): envoyer_top(etat)
 
 
@@ -802,17 +911,20 @@ def relire(b, mem, u, s):
     return {**o, "titre": s["titre"], "prix": o["prix"] or s["prix"], "frais": True} if o["stock"] is not None else None
 
 
-def chaudes(etat, maxi=20):
-    """Fiches à surveiller de près : produit prioritaire, au bon prix, en rupture. Une par boutique, les moins récemment relues d'abord."""
-    noms, choix, vus = {b["nom"]: b for b in CFG["boutiques"] if not b.get("comparateur") and not b.get("magasin_30ans")}, [], set()
+def chaudes(etat, maxi=20, upc=16):
+    """Fiches à surveiller de près. D'abord toutes les UPC 30 ans (deux par boutique), et les moins chères déjà en stock pour repérer ventes et baisses ;
+    puis les autres produits prioritaires, au bon prix et en rupture, une par boutique. Les moins récemment relues d'abord."""
+    noms, choix, reines, vus = {b["nom"]: b for b in CFG["boutiques"] if not b.get("comparateur") and not b.get("magasin_30ans")}, [], [], {}
+    tete = {u for u, _ in upc_en_stock(etat)[:4]}
     for u, s in sorted(etat.get("offres", {}).items(), key=lambda x: x[1].get("relu", 0)):
-        b = noms.get(s.get("via") or s.get("boutique"))
-        if not b or b["nom"] in vus or s.get("stock") is not False or not s.get("prix") or not s.get("seuil") or s.get("ecarte"): continue
-        if not s["prix"] <= s["seuil"] or not prioritaire(etat, s) or u in etat.get("ignores", {}): continue
+        b, reine = noms.get(s.get("via") or s.get("boutique")), s.get("type") == "UPC 30 ans"
+        if not b or vus.get(b["nom"], 0) >= (2 if reine else 1) or s.get("stock") is not False and u not in tete or not s.get("prix") or not s.get("seuil") or s.get("ecarte"): continue
+        if not (s["prix"] <= s["seuil"] or u in tete) or not prioritaire(etat, s) or u in etat.get("ignores", {}) or arnaque(etat, u): continue
         m = etat.get("mem", {}).get(b["nom"], {})
         if time.time() - m.get("bloque_le", 0) < 86400 or etat.get("sante", {}).get(b["nom"], {}).get("statut") != "ok": continue
-        vus.add(b["nom"]); choix.append((b, u, s))
-    return choix[:maxi]
+        if reine and len(reines) >= upc: continue
+        vus[b["nom"]] = vus.get(b["nom"], 0) + 1; (reines if reine else choix).append((b, u, s))
+    return reines + choix[:max(6, maxi - len(reines))]
 
 
 def rapide(dossier):
@@ -824,10 +936,10 @@ def rapide(dossier):
     with cf.ThreadPoolExecutor(8) as ex:
         for (b, u, s), o in zip(liste, ex.map(lambda x: relire(x[0], mems.setdefault(x[0]["nom"], {}), x[1], x[2]), liste)):
             s["relu"] = time.time()
-            if o: retours += bool(o["stock"]); traiter(etat, b, [o], dt.datetime.now(PARIS).strftime("%d/%m %H:%M:%S"))
+            if o: retours += bool(o["stock"] and not s.get("stock")); traiter(etat, b, [o], dt.datetime.now(PARIS).strftime("%d/%m %H:%M:%S"))
     vider_file(etat)
     r = etat.setdefault("rapide", {"tours": 0, "retours": 0})
-    r.update(tours=r["tours"] + 1, retours=r["retours"] + retours, fiches=len(liste), heure=dt.datetime.now(PARIS).strftime("%d/%m %H:%M"))
+    r.update(tours=r["tours"] + 1, retours=r["retours"] + retours, fiches=len(liste), upc=sum(x[2].get("type") == "UPC 30 ans" for x in liste), heure=dt.datetime.now(PARIS).strftime("%d/%m %H:%M"))
     enregistrer(etat, fichier)
     print(f"voie rapide : {len(liste)} fiches, {retours} en stock")
 
@@ -839,8 +951,8 @@ def main(dossier):
     except (OSError, ValueError): etat = {}
     bot = tg("getMe")
     if bot: DIAG.append(f"bot relié : @{bot.get('username')}")
-    commandes(etat)
-    lire_taux()
+    commandes(etat); installer_menu(etat)
+    lire_taux(); lire_arnaques(etat)
     noms = {b["nom"] for b in CFG["boutiques"]}
     etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if o.get("via", o.get("boutique")) in noms and not re.search(r"display.*mini.?tin", norm(o.get("titre", ""))) and (o.get("type", "").startswith("Japon") or not any(a_mot(norm(u.rstrip("/").rsplit("/", 1)[-1] + " " + o.get("titre", "")), m) for m in CFG["exclure"]))}
     etat["sante"] = {n: s for n, s in etat.get("sante", {}).items() if n in noms}

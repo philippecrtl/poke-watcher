@@ -240,4 +240,47 @@ class T(unittest.TestCase):
             with mock.patch.object(poke.Client, "get", return_value=x % (titre, i)), mock.patch.object(poke, "envoyer", return_value=True) as e: poke.rumeurs({}, {"nom": "T", "url": "u", "tirages": True}, "12:00")
             self.assertEqual(e.call_count, n, titre)
 
+    def test_upc_reconnues(self):
+        for titre, v in {"Pokémon UPC Noctali": "Noctali", "Pokémon TCG Ultra-Premium Collection Day Out": "Mentali", "Pokémon Umbreon ex Ultra Premium Collection": "Noctali", "Pokémon coffret 0196214155336": "Mentali", "Pokémon Collection Ultra Prenium Mentali": "Mentali"}.items():
+            p = poke.classer(titre); self.assertIsNotNone(p, titre); self.assertEqual((p["type"], poke.version(titre)), ("UPC 30 ans", v), titre)
+        for titre in ("Pokémon UPC Noctali japonais", "Pokémon Umbreon peluche", "Pokémon Coffret Noctali ex", "Pokémon UPC Noctali 30 ans protection acrylique", "Pokémon 30th UPC Night accessories only"):
+            p = poke.classer(titre); self.assertTrue(p is None or p["type"] != "UPC 30 ans", titre)
+
+    def test_langue(self):
+        etat = {}; cas = {"Pokémon 30e Anniversaire UPC Noctali en français": "français", "Pokémon 30th Celebration Ultra Premium Collection Night": "anglais", "UPC EN Nuit Noctali – Pokemon 30 ans": "anglais", "Collection Ultra-Premium 30ᵉ Anniversaire Pokémon Mentali 🇫🇷": "français"}
+        for i, titre in enumerate(cas): poke.traiter(etat, B, [self.F(titre, 300, f"p{i}")], "12:00")
+        self.assertEqual([s["langue"] for s in etat["offres"].values()], list(cas.values()))
+        self.assertNotIn("anglais", etat["offres"]["https://t/p0"]["infos"])
+
+    def test_bouton_fait_foi(self):
+        en_stock = LD.replace("55,99", "275") % ("InStock", "T")
+        rupture = en_stock + "<h1>UPC</h1><button type='button'><span>1</span></button><button disabled><span>Rupture de stock</span></button><button>Ajouter</button><button>Ajouter au panier</button>"
+        self.assertTrue(poke.lire_fiche(en_stock, "u")["stock"]); self.assertFalse(poke.lire_fiche(rupture, "u")["stock"])
+        self.assertTrue(poke.lire_fiche(en_stock + "<h1>UPC</h1><button>Ajouter au panier</button><h2>Autres</h2><button>Épuisé</button>", "u")["stock"])
+        etat = {}; o = self.F("Pokémon UPC 30 ans", 275, "u"); poke.FILE.clear()
+        with mock.patch.object(poke.Client, "get", return_value=rupture), mock.patch.object(poke, "envoyer", return_value=True) as e:
+            poke.traiter(etat, B, [o], "12:00"); poke.vider_file(etat); poke.traiter(etat, B, [o], "12:05"); poke.vider_file(etat)
+        self.assertEqual(e.call_count, 0); s = etat["offres"]["https://t/u"]; self.assertFalse(s["stock"]); self.assertEqual(poke.upc_en_stock(etat), [])
+        poke.FILE.clear(); poke.traiter(etat, B, [{**o, "frais": True}], "12:07"); self.assertEqual(len(poke.upc_en_stock(etat)), 1)      # vrai retour lu sur la fiche
+
+    def test_upc_classement(self):
+        etat = {}; poke.FILE.clear()
+        with mock.patch.object(poke, "envoyer", return_value=True) as e, mock.patch.object(poke, "verifier", return_value=True):
+            poke.traiter(etat, B, [self.F("Pokémon UPC Noctali 30 ans", p, f"u{p}") for p in (310, 320, 330, 340, 350, 360)], "12:00"); poke.vider_file(etat)
+            self.assertEqual(e.call_count, 4); self.assertIn("La moins chère", e.call_args_list[0][0][0]); self.assertIn("1re : ", e.call_args_list[1][0][0])
+            self.assertEqual(len(etat["resume"]), 2); e.reset_mock(); poke.envoyer_upc(etat, "noctali fr")
+        self.assertIn("UPC 30 ans en stock (6)", e.call_args[0][0]); self.assertLess(e.call_args[0][0].index("316 €"), e.call_args[0][0].index("366 €"))
+
+    def test_arnaques(self):
+        etat = {}
+        with mock.patch.object(poke.Client, "get", return_value='<a href="https://pokescam.com/arnaques/faux-site-com/">x</a>'): poke.lire_arnaques(etat); poke.lire_arnaques(etat)
+        self.assertEqual(etat["arnaques"]["sites"], ["faux-site-com"]); o = {**self.F("Pokémon UPC 30 ans", 230, "u"), "url": "https://www.faux-site.com/upc"}
+        self.assertEqual(self.passage(etat, o), 0); self.assertEqual(etat.get("offres"), {})
+
+    def test_restock_upc_chaque_tour(self):
+        cat = "".join(f"- [Lot de 6 boosters (bundle) Foudre Noire](https://restock-collector.com/pokemon/bundle/x{i}/): s\n" for i in range(9)) + "- [Coffret Collection Ultra-Premium (UPC) Noctali-ex 30e Anniversaire](https://restock-collector.com/pokemon/coffret/30e-anniversaire-ultra-premium-noctali/): s\n"
+        vus, mem, b = [], {}, {"nom": "RC", "comparateur": True, "restock": "https://restock-collector.com/llms-full.txt", "max_fiches": 4}
+        with mock.patch.object(poke.Client, "get", side_effect=lambda u: vus.append(u) or cat): [poke.visiter(b, mem) for _ in range(3)]
+        self.assertEqual(sum("noctali" in u for u in vus), 3); self.assertEqual(len({u for u in vus if "/x" in u}), 9)
+
 if __name__ == "__main__": unittest.main()

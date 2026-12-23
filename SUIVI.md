@@ -34,3 +34,11 @@
 - Petites boutiques sans produit recherché : relues toutes les 50 min au lieu de 14
 - `avis` : note relevée le 23/12 sur packprijzen.com ; `verif` : avis non contrôlés
 - Smyths Irlande : UPC à 199,99 € mais pas de livraison en France connue
+
+## 23/12 matin : priorité UPC 30 ans (FR / EN)
+- `/upc` (filtres : noctali, mentali, français, anglais) : UPC en stock classées port compris.
+- Une UPC sonne si elle est parmi les 4 moins chères ou sous 300 € ; sinon résumé et `/upc`. Baisse signalée dès 3 %.
+- Voie rapide : UPC d'abord (2 par boutique, 16 au plus) et les 4 moins chères en stock.
+- Le bouton de la fiche fait foi contre le catalogue (`bouton_rupture`, `dementi` 1 h).
+- Sites signalés sur Pokescam écartés, liste relue deux fois par jour. joelacarte.com = fausse boutique.
+- Restock Collector : pages UPC relues à chaque passage.
