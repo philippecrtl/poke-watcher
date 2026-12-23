@@ -326,12 +326,13 @@ def plan_du_site(cl, b, mem):
             continue
         for u in locs:
             t = norm(urllib.parse.unquote(urllib.parse.urlsplit(u).path))
-            if hote(u) != hote(base) or not ("pokemon" in t or est_upc30(t)): continue
+            if re.search(r"\.(jpe?g|png|webp|gif|svg|pdf)$", u, re.I): continue
+            if hote(u) != hote(base) or re.search(r"/(nl|de|es|it|pl)(-\w\w)?/", u, re.I) and re.search(r"/(fr|en)(-\w\w)?/", page[:200000], re.I) or not ("pokemon" in t or est_upc30(t)): continue
             p = classer("pokemon " + t)
             if p: (upc if p["type"] == "UPC 30 ans" else autres).append(u)
     trouvees = list(dict.fromkeys(upc[:10] + autres[-14:]))
     mem["plan_n"], mem["plan_upc"] = len(trouvees), len(upc)
-    if trouvees: mem["fiches"] = list(dict.fromkeys(trouvees + mem.get("fiches", [])))[:30]
+    if trouvees: mem["fiches"] = [u for u in dict.fromkeys(trouvees + mem.get("fiches", [])) if (u in trouvees or "/nl/" not in u) and not re.search(r"\.(jpe?g|png|webp|gif)$", u, re.I)][:30]
 
 
 def api_woo(cl, base, requetes=None):
@@ -481,6 +482,10 @@ def visiter(b, mem):
             if b.get(cle):
                 try: offres += api(cl, b[cle])
                 except (Interdit, urllib.error.HTTPError, ValueError, KeyError) as e: notes.append(f"{cle}: {e}")
+        for u in b.get("toujours", []):      # fiche absente du catalogue public de la boutique
+            if any(o["url"] == u for o in offres): continue
+            try: offres.append(lire_fiche(cl.get(u), u))
+            except (Interdit, TimeoutError, urllib.error.HTTPError): pass
         if not offres:
             try:
                 if b.get("auto") and time.time() - mem.get("plan", 0) > 43200: plan_du_site(cl, b, mem)
@@ -711,6 +716,15 @@ def classement(offres, titre, maxi=15, silence=False):
                    + (f"\n\n+ {reste} autres offres moins intéressantes." if reste else "") + "\n\n⚠️ Vérifie stock, délai et avis avant de payer.", silence=silence)
 
 
+MOIS = "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split()
+
+
+def date_annoncee(titre):
+    """« restock le 26 juillet 2027 » -> « 26 juillet 2027 »."""
+    m = re.search(rf"\b(\d{{1,2}}) ({'|'.join(MOIS)})( 20\d\d)?\b", norm(titre))
+    return m.group().replace("fevrier", "février").replace("aout", "août").replace("decembre", "décembre") if m else ""
+
+
 def prioritaire(etat, s):
     """Vrai si l'offre doit sonner tout de suite ; sinon elle attend le résumé du jour."""
     if s["type"] in etat.get("achetes", {}): return False
@@ -759,7 +773,7 @@ def envoyer_upc(etat, filtre=""):
     suivies = sum(s.get("type") == "UPC 30 ans" and time.time() - s.get("t", 0) < FRAICHEUR for s in etat.get("offres", {}).values())
     if not l: return envoyer(f"Aucune UPC 30 ans en stock{' pour « ' + html.escape(filtre) + ' »' if filtre else ''}. Je surveille {suivies} fiches." + ("\n" + main if main else ""))
     lignes = [f"{i}. {'🟢' if s['bon'] else '⚪'} <b>{'' if s.get('port_sur') else '≈ '}{s['total']:.0f} €</b> · <a href=\"{html.escape(u)}\">{s.get('version') or 'UPC'} {s.get('langue', '')}</a> · {html.escape(s['boutique'])}"
-              + (" · 📦 abîmée" if s.get("abime") else "") + (" · avis à vérifier" if "vérifier" in s["infos"] else "") + (" · livraison France ?" if "à confirmer" in s["infos"] else "") + (" · livrée début janvier" if "début janvier" in s["infos"] else " · précommande" if "précommande" in s["infos"] else "") for i, (u, s) in enumerate(l[:25], 1)]
+              + (" · 📦 abîmée" if s.get("abime") else "") + (" · avis à vérifier" if "vérifier" in s["infos"] else "") + (" · livraison France ?" if "à confirmer" in s["infos"] else "") + (" · livrée début janvier" if "début janvier" in s["infos"] else f" · ⏳ {date_annoncee(s['titre'])}" if date_annoncee(s["titre"]) else " · précommande" if "précommande" in s["infos"] else "") for i, (u, s) in enumerate(l[:25], 1)]
     return envoyer(f"👑 <b>UPC 30 ans en stock ({len(l)})</b>\nPort compris, la moins chère en haut. Prix magasin : 229,99 €\n🟢 sous ton seuil · ⚪ au-dessus\n\n" + "\n".join(lignes) + ("\n" + main if main else "")
                    + f"\n\n✉️ /contact : boutiques en rupture à qui écrire\nJe surveille {suivies} fiches UPC. Exemples : /upc noctali, /upc français")
 
@@ -903,7 +917,7 @@ def traiter(etat, b, offres, maintenant):
         # Boutique déjà lue en direct avec succès : sa propre page fait foi, pas le comparateur.
         if connue and etat.get("sante", {}).get(connue, {}).get("statut") == "ok": continue
         titre = o["titre"] if "pokemon" in norm(o["titre"]) or not b.get("auto") else "Pokémon " + o["titre"]
-        chemin = norm(urllib.parse.unquote(o["url"].rstrip("/").rsplit("/", 1)[-1]))
+        chemin = norm(urllib.parse.unquote(o["url"].split("?")[0].rstrip("/").rsplit("/", 1)[-1]))
         jap = classer_japon(titre, b.get("japon") or re.search(JAPONAIS, chemin))
         p = classer(titre) or not b.get("auto") and not b.get("comparateur") and classer("pokemon " + urllib.parse.unquote(urllib.parse.urlsplit(o["url"]).path))
         # La langue n'est parfois que dans l'adresse.
@@ -938,9 +952,10 @@ def traiter(etat, b, offres, maintenant):
         if nom == "UPC 30 ans":
             s["version"] = version(o["titre"] + " " + chemin)
             s["langue"] = "anglais" if anglais or not francais and re.search(r"\b(english|umbreon|espeon|day|night|celebration|en|eng)\b|44903|55329", re.sub(r"\ben (francais|stock)\b", "", norm(o["titre"]) + " " + chemin)) else "français" if francais or re.search(r"noctali|mentali|soiree|journee|anniversaire", norm(o["titre"])) else ""
+        quand = date_annoncee(o["titre"])
         infos = [DRAPEAU.get(b.get("pays"), ""), "📦 boîte ou scellage abîmé" if abime else "", "sans blister" if re.search(SANS_BLISTER, norm(titre) + " " + chemin) else "", "japonais" if japon else "", "anglais ?" if anglais else "", b.get("note", ""), f"avis {b['avis']}" if b.get("avis") else "",
                  "" if not b.get("pays") else "livre en France" if b.get("livre_fr") else "livraison France à confirmer",
-                 "précommande" if re.search(r"pre ?order|vorbestell|reserva|preventa|precommande", norm(o["titre"] + " " + o["url"])) and o["dispo"] not in ("preorder", "presale") else "",
+                 f"⏳ précommande, livrée vers le {quand}" if quand else "précommande" if re.search(r"pre ?order|vorbestell|reserva|preventa|precommande", norm(o["titre"] + " " + o["url"])) and o["dispo"] not in ("preorder", "presale") else "",
                  {"preorder": "précommande", "presale": "précommande", "instoreonly": "en magasin seulement"}.get(o["dispo"], ""),
                  f"via {b['nom']}" if b.get("comparateur") else "", "avis de la boutique à vérifier" if b.get("verif") or b.get("comparateur") and not connue else "",
                  "marketplace : vérifie le vendeur" if b.get("marketplace") and not vend else ""]
@@ -1094,7 +1109,7 @@ def main(dossier):
     commandes(etat); installer_menu(etat)
     lire_taux(); lire_arnaques(etat)
     noms = {b["nom"] for b in CFG["boutiques"]}
-    etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if o.get("via", o.get("boutique")) in noms and not re.search(r"display.*mini.?tin", norm(o.get("titre", ""))) and (o.get("type", "").startswith("Japon") or not any(a_mot(norm(u.rstrip("/").rsplit("/", 1)[-1] + " " + o.get("titre", "")), m) for m in CFG["exclure"]))}
+    etat["offres"] = {u: o for u, o in etat.get("offres", {}).items() if o.get("via", o.get("boutique")) in noms and not re.search(r"display.*mini.?tin", norm(o.get("titre", ""))) and (o.get("type", "").startswith("Japon") or not any(a_mot(norm(u.split("?")[0].rstrip("/").rsplit("/", 1)[-1] + " " + o.get("titre", "")), m) for m in CFG["exclure"]))}
     etat["sante"] = {n: s for n, s in etat.get("sante", {}).items() if n in noms}
     # Les rumeurs d'abord : c'est la source la plus rapide.
     flux = {s["nom"]: rumeurs(etat, s, dt.datetime.now(PARIS).strftime("%H:%M")) for s in CFG["rumeurs"]}

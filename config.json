@@ -374,7 +374,12 @@
   "no packs",
   "digital",
   "digitale",
-  "anti bot"
+  "anti bot",
+  "chase card",
+  "allemand",
+  "allemande",
+  "mystery box",
+  "mystery"
  ],
  "boutiques": [
   {
@@ -497,7 +502,8 @@
     "https://www.yokaifusion.fr/index.php/categorie-produit/tcg-pokemon-30-ans/"
    ],
    "insta": "yokai.fusion",
-   "tel": "04 22 56 00 54"
+   "tel": "04 22 56 00 54",
+   "cle": true
   },
   {
    "nom": "Lorenzone",
@@ -1670,12 +1676,6 @@
    "verif": true
   },
   {
-   "nom": "PikaPlasma (Angers)",
-   "groupe": "D",
-   "auto": "https://pikaplasma.fr",
-   "verif": true
-  },
-  {
    "nom": "Guyajeux (Agen)",
    "groupe": "D",
    "auto": "https://guyajeux.fr",
@@ -1960,7 +1960,10 @@
    "nom": "Shop T Jeux (Bordeaux)",
    "auto": "https://shoptjeux.com",
    "insta": "shop_t_jeux",
-   "cle": true
+   "cle": true,
+   "toujours": [
+    "https://shoptjeux.com/produit/coffret-upc-noctali-30-ans-fr/"
+   ]
   },
   {
    "groupe": "D",
@@ -2018,6 +2021,20 @@
    "nom": "Poromagia",
    "auto": "https://poromagia.com",
    "pays": "FI",
+   "verif": true,
+   "note": "comptoir finlandais, port à voir"
+  },
+  {
+   "groupe": "D",
+   "nom": "Kuro Star",
+   "auto": "https://kuro-star.com",
+   "verif": true,
+   "note": "fermée jusqu'au 3 janvier"
+  },
+  {
+   "groupe": "D",
+   "nom": "SHCards",
+   "auto": "https://shcards.com",
    "verif": true
   }
  ],
@@ -2039,16 +2056,6 @@
   {
    "nom": "Pokedrop (tirages)",
    "url": "https://pokedrop.fr/feed/",
-   "tirages": true
-  },
-  {
-   "nom": "ZRN Collector (tirages)",
-   "url": "https://zrncollector.com/feed/",
-   "tirages": true
-  },
-  {
-   "nom": "Pokecop (tirages)",
-   "url": "https://pokecop.com/feed/",
    "tirages": true
   },
   {

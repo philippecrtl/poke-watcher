@@ -62,3 +62,5 @@
 - `texte` : fiche lue en texte quand elle n'a pas de données structurées (Planet Fantasy, Givet Jouer, Fantasiapelit).
 - `/upc` signale les boutiques clés que le bot ne peut plus relire (Next Hobby). Site qui refuse 4 fois de suite : pause triplée.
 - Hobby House retirée (liquidation judiciaire). RareCards : 9,95 € vers la France, gratuit dès 300 €. Maximus : conditions BE/NL seulement.
+
+23/12, 14h : date de livraison visible sur les précommandes lointaines, +2 boutiques (Kuro Star, SHCards), PikaPlasma retirée (site disparu), 2 flux de rumeurs morts retirés.

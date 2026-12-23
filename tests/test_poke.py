@@ -347,6 +347,18 @@ class Recherche(unittest.TestCase):
         with mock.patch.object(poke, "envoyer") as e: poke.envoyer_upc(etat)
         self.assertIn("À vérifier toi-même", e.call_args[0][0])
 
+    def test_precommande_lointaine(self):
+        etat, o = {}, {"titre": "PRÉCOMMANDE – RESTOCK LE 26 JUILLET 2027 – Pokémon – UPC Noctali-ex 30ᵉ Anniversaire", "url": "https://t/x", "stock": True, "dispo": "", "prix": 199.99, "vendeur": None}
+        poke.FILE.clear(); poke.traiter(etat, B, [o], "x"); poke.FILE.clear()
+        self.assertIn("livrée vers le 26 juillet 2027", etat["offres"]["https://t/x"]["infos"])
+        with mock.patch.object(poke, "envoyer") as e: poke.envoyer_upc(etat)
+        self.assertIn("⏳ 26 juillet 2027", e.call_args[0][0])
+
+    def test_parametre_adresse(self):
+        etat = {}
+        poke.traiter(etat, B, [{"titre": "Pokemon 30th Celebration Ultra-Premium Collection Night", "url": "https://t/index.php?kat=single&a=1", "stock": True, "dispo": "", "prix": 349.0, "vendeur": None}], "x"); poke.FILE.clear()
+        self.assertEqual(len(etat["offres"]), 1)
+
     def test_insta(self):
         mem = {"robots": {"https://x": {"t": time.time(), "regles": [], "plans": []}}}
         with mock.patch.object(poke, "http", return_value='<a href="https://www.instagram.com/shopify/"><a href="https://www.instagram.com/ma.boutique/?hl=fr">'), mock.patch.object(poke, "PAUSE", 0): poke.Client(mem).get("https://x/a")
