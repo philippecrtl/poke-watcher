@@ -787,7 +787,7 @@ def a_contacter(etat, filtre="", plafond=360):
     noms, par = {b["nom"]: b for b in CFG["boutiques"] if not b.get("comparateur")}, {}
     for u, s in sorted(etat.get("offres", {}).items(), key=lambda x: x[1].get("prix") or 1e9):
         b = noms.get(s.get("via"))
-        if not b or s.get("type") != "UPC 30 ans" or not s.get("prix") or not 115 <= s["prix"] <= plafond or arnaque(etat, u) or hote(u) in ECARTES or hote(u) in etat.get("hotes_refuses", {}): continue
+        if not b or b.get("contacte") or s.get("type") != "UPC 30 ans" or not s.get("prix") or not 115 <= s["prix"] <= plafond or arnaque(etat, u) or hote(u) in ECARTES or hote(u) in etat.get("hotes_refuses", {}): continue
         if s.get("stock") and not (s.get("retrait") or b.get("magasin_30ans")): continue
         v = s.get("version") or version(s["titre"] + " " + norm(u))
         if any(m not in norm(f"{v} {b['nom']} {s['titre']}") for m in filtre.split()): continue
