@@ -371,7 +371,10 @@
   "empty",
   "accessories only",
   "sans booster",
-  "no packs"
+  "no packs",
+  "digital",
+  "digitale",
+  "anti bot"
  ],
  "boutiques": [
   {
@@ -942,7 +945,14 @@
    "nom": "Card Horizon",
    "groupe": "D",
    "auto": "https://www.cardhorizon.com",
-   "pays": "UE"
+   "pays": "UE",
+   "livre_fr": true,
+   "port": [
+    14.95,
+    200
+   ],
+   "avis": "100 % sur Cardmarket",
+   "cle": true
   },
   {
    "nom": "TCGshop.eu",
@@ -1229,7 +1239,12 @@
    "groupe": "D",
    "auto": "https://card-binder.com",
    "pays": "NL",
-   "avis": "4,9/5 (1 220)"
+   "avis": "4,9/5 (1 220)",
+   "livre_fr": true,
+   "port": [
+    19.95,
+    null
+   ]
   },
   {
    "nom": "PokePlaza",
@@ -1291,7 +1306,8 @@
    "groupe": "D",
    "auto": "https://maximus.be",
    "pays": "BE",
-   "avis": "4,3/5 (38)"
+   "avis": "4,3/5 (38)",
+   "note": "UPC livrée début janvier"
   },
   {
    "nom": "side7",
@@ -1846,33 +1862,11 @@
    "groupe": "D",
    "nom": "Mint2Play",
    "fiches": [
-    "https://mint2play.fr/fr/pokemon-30-ans-30e-anniversaire/6273-pokemon-upc-30e-anniversaire-soiree-noctali-ex-fr-0196214155398.html"
+    "https://mint2play.fr/fr/pokemon-30-ans-30e-anniversaire/6273-pokemon-upc-30e-anniversaire-soiree-noctali-ex-fr-0196214155398.html",
+    "https://mint2play.fr/fr/pokemon-30-ans-30e-anniversaire/6272-pokemon-upc-30e-anniversaire-journee-mentali-ex-fr-0196214155336.html"
    ],
    "listes": [
     "https://mint2play.fr/fr/"
-   ],
-   "verif": true
-  },
-  {
-   "groupe": "D",
-   "nom": "UniversTCG",
-   "auto": "https://universtcg.fr",
-   "verif": true
-  },
-  {
-   "groupe": "D",
-   "nom": "Flash-Cards",
-   "auto": "https://flash-cards.be",
-   "pays": "BE",
-   "verif": true
-  },
-  {
-   "groupe": "D",
-   "nom": "Planet Fantasy",
-   "pays": "BE",
-   "fiches": [
-    "https://www.planetfantasy.be/en_GB/shop/pokemon-30th-celebration-umbreon-ultra-premium-collection-58961",
-    "https://www.planetfantasy.be/shop/pokemon-30th-celebration-espeon-day-ultra-premium-collection-58962"
    ],
    "verif": true
   },
@@ -1911,13 +1905,6 @@
    "groupe": "D",
    "nom": "Gamerz Paradize",
    "auto": "https://gamerzparadize.nl",
-   "pays": "NL",
-   "verif": true
-  },
-  {
-   "groupe": "D",
-   "nom": "PocketGames",
-   "auto": "https://pocketgames.nl",
    "pays": "NL",
    "verif": true
   }
@@ -1960,10 +1947,6 @@
   {
    "nom": "NéoPokémon",
    "url": "https://neopokemon.fr/feed/"
-  },
-  {
-   "nom": "CrocoDeal",
-   "url": "https://lecrocodeal.com/feed/"
   }
  ],
  "series": {
