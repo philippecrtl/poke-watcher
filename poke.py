@@ -230,9 +230,9 @@ def decouvrir(cl, b, mem):
     mem["decouverte"] = time.time()
 
 
-def api_woo(cl, base):
+def api_woo(cl, base, requetes=None):
     offres = []
-    for q in ("pokemon", "anniversaire", "151", "transcendants"):
+    for q in requetes or ("pokemon", "anniversaire", "151", "transcendants"):
         url = f"{base}/?rest_route=/wc/store/v1/products&per_page=60&search={urllib.parse.quote(q)}"
         for p in json.loads(cl.get(url)):
             px = p.get("prices") or {}
@@ -280,10 +280,10 @@ def api_auto(cl, b, mem):
             mem["collections"] = [x["handle"] for x in sorted(cols, key=rang) if rang(x) < 9][:5] or ["all"]
         except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError):
             try:
-                if api_woo(cl, base) is not None: mem["plateforme"] = "woo"
+                if api_woo(cl, base, b.get("requetes")) is not None: mem["plateforme"] = "woo"
             except (Interdit, urllib.error.HTTPError, ValueError, KeyError, TypeError): pass
         mem["plateforme_t"], mem["series_v"] = time.time(), [4] + sorted(CFG["series"])
-    if mem["plateforme"] == "woo": return api_woo(cl, base)
+    if mem["plateforme"] == "woo": return api_woo(cl, base, b.get("requetes"))
     if mem["plateforme"] == "shopify":
         vues, utiles, complet = {}, [], True
         for h in mem["collections"]:
@@ -337,7 +337,7 @@ def bloquer(mem, e):
 
 def a_lire(b, mem):
     """Petites boutiques : toutes les 14 min si elles vendent ce qu'on cherche, sinon toutes les 50 min."""
-    return b.get("groupe") != "D" or time.time() - mem.get("visite", 0) >= (3000 if mem.get("interesse") == 0 else 840)
+    return b.get("groupe") != "D" or time.time() - mem.get("visite", 0) >= b.get("rythme", 3000 if mem.get("interesse") == 0 else 840)
 
 
 def visiter(b, mem):

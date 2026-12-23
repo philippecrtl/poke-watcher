@@ -524,7 +524,12 @@
    "nom": "Next Hobby",
    "groupe": "D",
    "auto": "https://nexthobby.fr",
-   "cle": true
+   "cle": true,
+   "requetes": [
+    "pokemon 30",
+    "ultra premium"
+   ],
+   "rythme": 1800
   },
   {
    "nom": "UltraJeux",
