@@ -42,3 +42,9 @@
 - Le bouton de la fiche fait foi contre le catalogue (`bouton_rupture`, `dementi` 1 h).
 - Sites signalés sur Pokescam écartés, liste relue deux fois par jour. joelacarte.com = fausse boutique.
 - Restock Collector : pages UPC relues à chaque passage.
+
+## 23/12, midi : Mint2Play et faux stocks
+- Mint2Play (Dijon, vente à distance, entreprise de 2026) : 2 UPC à 259,90 € en rupture, relues par la voie rapide.
+- DestockTCG laisse un bouton d'achat masqué (`d-none`) dans ses fiches en rupture : les éléments masqués sont ignorés.
+- Philibert : la fiche reçue par le bot montre un bouton actif même quand le navigateur dit indisponible ; note ajoutée. Ses UPC descellées ne sont plus en vente.
+- games-zone.store : arnaque signalée. Oupi : prix hors taxe selon le pays, non ajouté.

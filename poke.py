@@ -184,6 +184,8 @@ ACHETER = r"ajouter au (panier|chariot)|add to (cart|basket|bag)|(in|aan) (de |h
 def bouton_rupture(page):
     """Vrai si le premier bouton d'achat après le titre dit « rupture » : certains catalogues se disent en stock alors que la fiche ne vend rien."""
     corps = re.sub(r"<(script|style|template)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    # Boutons et mentions présents dans le code mais masqués (Bootstrap « d-none ») : invisibles pour le client, donc ignorés.
+    corps = re.sub(r"<(button|span)\b[^>]*class=[\"'][^\"']*\bd-none\b(?!-)[^>]*>.*?</\1>", " ", corps, flags=re.S | re.I)
     h1 = re.search(r"</h1>", corps, re.I)
     for b in re.findall(r"<button\b[^>]*>(.*?)</button>", corps[h1.end():] if h1 else corps, re.S | re.I):
         t = norm(re.sub(r"<[^>]+>", " ", b))
@@ -421,8 +423,6 @@ def visiter(b, mem):
                 try:
                     page = cl.get(u)
                     o = lire_fiche(page, u)
-                    if b["nom"] in ("DestockTCG", "Philibert") and "30" in u:
-                        mem.setdefault("diag", {})[u[-70:]] = [re.sub(r"\s+", " ", page[max(0, m.start() - 350):m.end() + 250]) for m in list(re.finditer(r"(?i)indisponible|pas disponible|ajouter au panier|schema\.org/\w*stock|btn-add-to-cart", page))[:9]]
                     if o["stock"] is None and o["prix"] and b.get("bouton"):
                         num = re.search(r"/(\d+)-", u)
                         o["stock"] = bouton_actif(page, b["bouton"], num)

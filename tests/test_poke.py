@@ -289,6 +289,11 @@ class Boutons(unittest.TestCase):
         self.assertTrue(poke.bouton_rupture("<h1>UPC</h1><p>399,90 €</p><div>Produit temporairement indisponible <a>Prévenez-moi du prochain réassort</a></div>"))
         self.assertFalse(poke.bouton_rupture("<h1>UPC</h1><a>Ajouter au panier</a><div>Produit temporairement indisponible</div>"))
 
+    def test_bouton_cache(self):
+        rupture = '<h1>UPC</h1><button class="btn d-none in-stock">Ajouter au panier</button><span class="out-stock ">Produit temporairement indisponible <a>Prévenez-moi du prochain réassort</a></span>'
+        dispo = '<h1>UPC</h1><button class="btn in-stock">Ajouter au panier</button><span class="out-stock d-none">Produit temporairement indisponible</span>'
+        self.assertTrue(poke.bouton_rupture(rupture)); self.assertFalse(poke.bouton_rupture(dispo))
+
     def test_bouton_grise(self):
         import re
         n = re.match(r"(\d+)", "184744"); motif = 'btn-add-to-cart[^>]*data-pid="ID"'

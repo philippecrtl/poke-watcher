@@ -475,7 +475,8 @@
    "port": [
     1.95,
     60
-   ]
+   ],
+   "note": "stock à vérifier sur la fiche"
   },
   {
    "nom": "Play-In",
@@ -1918,7 +1919,12 @@
    "nom": "Fungames (Strasbourg)",
    "groupe": "D",
    "fiches": [
-    "https://fungamesnet.fr/pokemon-30-ans/29917-pokemon-30-ans-coffret-ultra-premium-journee-mentali-ex.html"
+    "https://fungamesnet.fr/pokemon-30-ans/29917-pokemon-30-ans-coffret-ultra-premium-journee-mentali-ex.html",
+    "https://fungamesnet.fr/pokemon-30-ans/29918-pokemon-30-ans-coffret-ultra-premium-soiree-noctali-ex.html"
+   ],
+   "port": [
+    5.9,
+    60
    ]
   }
  ],
