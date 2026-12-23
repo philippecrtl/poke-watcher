@@ -283,4 +283,18 @@ class T(unittest.TestCase):
         with mock.patch.object(poke.Client, "get", side_effect=lambda u: vus.append(u) or cat): [poke.visiter(b, mem) for _ in range(3)]
         self.assertEqual(sum("noctali" in u for u in vus), 3); self.assertEqual(len({u for u in vus if "/x" in u}), 9)
 
+
+class Boutons(unittest.TestCase):
+    def test_indisponible_sans_bouton(self):
+        self.assertTrue(poke.bouton_rupture("<h1>UPC</h1><p>399,90 €</p><div>Produit temporairement indisponible <a>Prévenez-moi du prochain réassort</a></div>"))
+        self.assertFalse(poke.bouton_rupture("<h1>UPC</h1><a>Ajouter au panier</a><div>Produit temporairement indisponible</div>"))
+
+    def test_bouton_grise(self):
+        import re
+        n = re.match(r"(\d+)", "184744"); motif = 'btn-add-to-cart[^>]*data-pid="ID"'
+        self.assertTrue(poke.bouton_actif('<a class="btn btn-add-to-cart" data-pid="184744">', motif, n))
+        self.assertFalse(poke.bouton_actif('<a class="btn btn-add-to-cart" data-pid="184744" aria-disabled="true">', motif, n))
+        self.assertFalse(poke.bouton_actif('<a class="btn disabled btn-add-to-cart" data-pid="184744">', motif, n))
+
+
 if __name__ == "__main__": unittest.main()

@@ -189,6 +189,18 @@ def bouton_rupture(page):
         t = norm(re.sub(r"<[^>]+>", " ", b))
         if re.search(HORS_LIGNE, t): return True
         if re.search(ACHETER, t): return False
+    # Pas de bouton d'achat : la phrase « temporairement indisponible » près du titre suffit.
+    texte = norm(re.sub(r"<[^>]+>", " ", corps[h1.end():h1.end() + 30000])) if h1 else ""
+    non, oui = re.search(r"produit temporairement indisponible|prevenez moi du prochain reassort", texte), re.search(r"ajouter au panier|add to cart", texte)
+    return bool(non and (not oui or non.start() < oui.start()))
+
+
+def bouton_actif(page, motif, num):
+    """Vrai si le bouton d'achat du produit existe et n'est pas grisé."""
+    if not num: return False
+    for m in re.finditer(motif.replace("ID", num.group(1)), page):
+        balise = page[page.rfind("<", 0, m.start()):(page.find(">", m.end()) + 1) or None]
+        return not re.search(r"\bdisabled\b", balise)
     return False
 
 
@@ -411,7 +423,7 @@ def visiter(b, mem):
                     o = lire_fiche(page, u)
                     if o["stock"] is None and o["prix"] and b.get("bouton"):
                         num = re.search(r"/(\d+)-", u)
-                        o["stock"] = bool(num and re.search(b["bouton"].replace("ID", num.group(1)), page))
+                        o["stock"] = bouton_actif(page, b["bouton"], num)
                     offres.append(o)
                 except Interdit: notes.append("fiche interdite par robots.txt")
                 except urllib.error.HTTPError as e: notes.append(f"fiche HTTP {e.code}")
