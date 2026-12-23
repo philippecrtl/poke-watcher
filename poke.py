@@ -421,6 +421,8 @@ def visiter(b, mem):
                 try:
                     page = cl.get(u)
                     o = lire_fiche(page, u)
+                    if b["nom"] in ("DestockTCG", "Philibert") and "30" in u:
+                        mem.setdefault("diag", {})[u[-70:]] = [re.sub(r"\s+", " ", page[max(0, m.start() - 350):m.end() + 250]) for m in list(re.finditer(r"(?i)indisponible|pas disponible|ajouter au panier|schema\.org/\w*stock|btn-add-to-cart", page))[:9]]
                     if o["stock"] is None and o["prix"] and b.get("bouton"):
                         num = re.search(r"/(\d+)-", u)
                         o["stock"] = bouton_actif(page, b["bouton"], num)
