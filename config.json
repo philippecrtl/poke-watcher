@@ -449,7 +449,11 @@
    "listes": [
     "https://www.philibertnet.com/fr/212-pokemon"
    ],
-   "bouton": "btn-add-to-cart[^>]*data-pid=\"ID\""
+   "bouton": "btn-add-to-cart[^>]*data-pid=\"ID\"",
+   "port": [
+    1.95,
+    60
+   ]
   },
   {
    "nom": "Play-In",
@@ -507,12 +511,17 @@
   {
    "nom": "Next Hobby",
    "groupe": "D",
-   "auto": "https://nexthobby.fr"
+   "auto": "https://nexthobby.fr",
+   "cle": true
   },
   {
    "nom": "UltraJeux",
    "groupe": "D",
-   "auto": "https://www.ultrajeux.com"
+   "auto": "https://www.ultrajeux.com",
+   "port": [
+    1.8,
+    50
+   ]
   },
   {
    "nom": "Fairplay",
@@ -547,7 +556,8 @@
   {
    "nom": "GoRetroGaming",
    "groupe": "D",
-   "auto": "https://www.goretrogaming.com"
+   "auto": "https://www.goretrogaming.com",
+   "cle": true
   },
   {
    "nom": "Loufoque",
@@ -592,7 +602,8 @@
   {
    "nom": "VintiCards",
    "groupe": "D",
-   "auto": "https://vinticards.fr"
+   "auto": "https://vinticards.fr",
+   "cle": true
   },
   {
    "nom": "Collect Avenue",
@@ -843,14 +854,20 @@
    "groupe": "D",
    "auto": "https://beamcardshop.com",
    "pays": "NL",
-   "livre_fr": true
+   "livre_fr": true,
+   "avis": "4,8/5 (3 655)"
   },
   {
    "nom": "Pikamon",
    "groupe": "D",
    "auto": "https://pikamon.eu",
    "pays": "NL",
-   "livre_fr": true
+   "livre_fr": true,
+   "port": [
+    14.95,
+    null
+   ],
+   "cle": true
   },
   {
    "nom": "PlayingCardShop",
@@ -944,19 +961,31 @@
    "nom": "Pop Anime",
    "groupe": "D",
    "auto": "https://pop-anime.fr",
-   "verif": true
+   "verif": true,
+   "port": [
+    4.9,
+    50
+   ]
   },
   {
    "nom": "TCGO",
    "groupe": "D",
    "auto": "https://tcgo.fr",
-   "verif": true
+   "verif": true,
+   "port": [
+    5.9,
+    100
+   ]
   },
   {
    "nom": "KZ Collective",
    "groupe": "D",
    "auto": "https://www.kzcollective.fr",
-   "verif": true
+   "verif": true,
+   "port": [
+    5.9,
+    150
+   ]
   },
   {
    "nom": "Displayz",
@@ -1177,7 +1206,7 @@
    "groupe": "D",
    "auto": "https://card-binder.com",
    "pays": "NL",
-   "verif": true
+   "avis": "4,9/5 (1 220)"
   },
   {
    "nom": "PokePlaza",
@@ -1191,7 +1220,7 @@
    "groupe": "D",
    "auto": "https://lichcards.nl",
    "pays": "NL",
-   "verif": true
+   "avis": "4,9/5 (588)"
   },
   {
    "nom": "BesCards",
@@ -1221,6 +1250,585 @@
    "pays": "DE",
    "livre_fr": true,
    "note": "langue et devise à vérifier",
+   "verif": true,
+   "port": [
+    4.9,
+    70
+   ]
+  },
+  {
+   "nom": "Zycards",
+   "groupe": "D",
+   "auto": "https://zycards.nl",
+   "pays": "NL",
+   "avis": "4,9/5 (121)"
+  },
+  {
+   "nom": "Maximus",
+   "groupe": "D",
+   "auto": "https://maximus.be",
+   "pays": "BE",
+   "avis": "4,3/5 (38)"
+  },
+  {
+   "nom": "side7",
+   "groupe": "D",
+   "auto": "https://side7.nl",
+   "pays": "NL",
+   "avis": "4,8/5 (135)"
+  },
+  {
+   "nom": "Cardgameshop",
+   "groupe": "D",
+   "auto": "https://cardgameshop.be",
+   "pays": "BE",
+   "avis": "4,8/5 (376)"
+  },
+  {
+   "nom": "Cardgameworld",
+   "groupe": "D",
+   "auto": "https://cardgameworld.be",
+   "pays": "BE",
+   "avis": "4,8/5 (161)"
+  },
+  {
+   "nom": "ArlyToys",
+   "groupe": "D",
+   "auto": "https://arlytrading.nl",
+   "pays": "NL",
+   "avis": "4,9/5 (597)"
+  },
+  {
+   "nom": "TCG Center NL",
+   "groupe": "D",
+   "auto": "https://tcgcenter.nl",
+   "pays": "NL",
+   "avis": "4,6/5 (84)"
+  },
+  {
+   "nom": "TCG Company",
+   "groupe": "D",
+   "auto": "https://tcgcompany.nl",
+   "pays": "NL",
+   "avis": "4,6/5 (2 086)"
+  },
+  {
+   "nom": "Brothers in Cards",
+   "groupe": "D",
+   "auto": "https://brothersincards.nl",
+   "pays": "NL",
+   "avis": "4,8/5 (313)"
+  },
+  {
+   "nom": "King Cards",
+   "groupe": "D",
+   "auto": "https://kingcards.nl",
+   "pays": "NL",
+   "avis": "4,5/5 (47)"
+  },
+  {
+   "nom": "Capture Cards",
+   "groupe": "D",
+   "auto": "https://capturecards.nl",
+   "pays": "NL",
+   "avis": "4,7/5 (35)"
+  },
+  {
+   "nom": "Articollect",
+   "groupe": "D",
+   "auto": "https://articollect.nl",
+   "pays": "NL",
+   "avis": "4,9/5 Google (514)"
+  },
+  {
+   "nom": "TCG Universe",
+   "groupe": "D",
+   "auto": "https://tcguniverse.nl",
+   "pays": "NL",
+   "avis": "4,9/5 (181)"
+  },
+  {
+   "nom": "TCG Power",
+   "groupe": "D",
+   "auto": "https://tcgpower.nl",
+   "pays": "NL",
+   "avis": "4,7/5 (58)"
+  },
+  {
+   "nom": "Yellow Lightning Cards",
+   "groupe": "D",
+   "auto": "https://yellowlightningcards.nl",
+   "pays": "NL",
+   "avis": "4,8/5 (459)"
+  },
+  {
+   "nom": "TCGTwan",
+   "groupe": "D",
+   "auto": "https://tcgtwan.nl",
+   "pays": "NL",
+   "avis": "4,9/5 (111)"
+  },
+  {
+   "nom": "Collecthors",
+   "groupe": "D",
+   "auto": "https://collecthors.eu",
+   "pays": "NL",
+   "avis": "5,0/5 Google (583)"
+  },
+  {
+   "nom": "Cardstore",
+   "groupe": "D",
+   "auto": "https://cardstore.nl",
+   "pays": "NL",
+   "avis": "4,7/5 (369)"
+  },
+  {
+   "nom": "Global Card Shop",
+   "groupe": "D",
+   "auto": "https://globalcardshop.com",
+   "pays": "NL",
+   "avis": "4,7/5 (278)"
+  },
+  {
+   "nom": "TCG Shoppers",
+   "groupe": "D",
+   "auto": "https://tcgshoppers.nl",
+   "pays": "NL",
+   "avis": "5,0/5 Google (42)"
+  },
+  {
+   "nom": "Fantasy World",
+   "groupe": "D",
+   "auto": "https://fantasyworld.be",
+   "pays": "BE",
+   "avis": "4,9/5 Google (38)"
+  },
+  {
+   "nom": "Speelkaartenwinkel",
+   "groupe": "D",
+   "auto": "https://speelkaartenwinkel.nl",
+   "pays": "NL",
+   "avis": "5,0/5 Google (99)"
+  },
+  {
+   "nom": "PokéCardShop",
+   "groupe": "D",
+   "auto": "https://pokecardshop.be",
+   "pays": "BE",
+   "avis": "4,8/5 (132)"
+  },
+  {
+   "nom": "Cards R Fun",
+   "groupe": "D",
+   "auto": "https://cardsrfun.de",
+   "pays": "DE",
+   "avis": "4,8/5 (558)"
+  },
+  {
+   "nom": "RareCards",
+   "groupe": "D",
+   "auto": "https://rarecards.nl",
+   "pays": "NL",
+   "avis": "4,7/5 (177)"
+  },
+  {
+   "nom": "Spellenrijk",
+   "groupe": "D",
+   "auto": "https://www.spellenrijk.nl",
+   "pays": "NL",
+   "verif": true
+  },
+  {
+   "nom": "Break The Case",
+   "groupe": "D",
+   "auto": "https://www.breakthecase.de",
+   "pays": "DE",
+   "verif": true
+  },
+  {
+   "nom": "Queen of Games",
+   "groupe": "D",
+   "auto": "https://queenofgames.be",
+   "pays": "BE",
+   "verif": true
+  },
+  {
+   "nom": "Irish Poké Finds",
+   "groupe": "D",
+   "auto": "https://irishpokefinds.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "Pokebundles",
+   "groupe": "D",
+   "auto": "https://www.pokebundles.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "Discarded",
+   "groupe": "D",
+   "auto": "https://discarded.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "McGillicuddy's",
+   "groupe": "D",
+   "auto": "https://mcgillicuddystoyshop.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "Beattys",
+   "groupe": "D",
+   "auto": "https://www.beattys.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "Gadget Man",
+   "groupe": "D",
+   "auto": "https://gadgetman.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "Poke Ireland",
+   "groupe": "D",
+   "auto": "https://pokeireland.ie",
+   "pays": "IE",
+   "verif": true
+  },
+  {
+   "nom": "Voodoo Child Cards",
+   "groupe": "D",
+   "auto": "https://www.voodoochildcards.fr",
+   "verif": true
+  },
+  {
+   "nom": "Archi Chouette",
+   "groupe": "D",
+   "auto": "https://archi-chouette.fr",
+   "verif": true
+  },
+  {
+   "nom": "Atougeek",
+   "groupe": "D",
+   "auto": "https://atougeek.fr",
+   "verif": true
+  },
+  {
+   "nom": "Hobby-Max",
+   "groupe": "D",
+   "auto": "https://www.hobby-max.fr",
+   "verif": true
+  },
+  {
+   "nom": "L'Antre de Po",
+   "groupe": "D",
+   "auto": "https://lantredepo.com",
+   "verif": true
+  },
+  {
+   "nom": "Le Cercle du Jeu",
+   "groupe": "D",
+   "auto": "https://lecercledujeu.fr",
+   "verif": true
+  },
+  {
+   "nom": "All4Play",
+   "groupe": "D",
+   "auto": "https://all4play.fr",
+   "verif": true
+  },
+  {
+   "nom": "Maxi Rêves",
+   "groupe": "D",
+   "auto": "https://www.maxireves.fr",
+   "verif": true
+  },
+  {
+   "nom": "Retrogames25",
+   "groupe": "D",
+   "auto": "https://tcg25.fr",
+   "verif": true
+  },
+  {
+   "nom": "UPC TCG",
+   "groupe": "D",
+   "auto": "https://upc-tcg.fr",
+   "verif": true
+  },
+  {
+   "nom": "Konoba Cards",
+   "groupe": "D",
+   "auto": "https://konobacards.fr",
+   "verif": true
+  },
+  {
+   "nom": "DG Cardgame",
+   "groupe": "D",
+   "auto": "https://dgcardgame.com",
+   "verif": true
+  },
+  {
+   "nom": "Ludiheaven",
+   "groupe": "D",
+   "auto": "https://ludiheaven.com",
+   "verif": true
+  },
+  {
+   "nom": "Skaltafelh",
+   "groupe": "D",
+   "auto": "https://skaltafelh-tcg.com",
+   "verif": true
+  },
+  {
+   "nom": "Dong-Co",
+   "groupe": "D",
+   "auto": "https://dong-co.com",
+   "verif": true
+  },
+  {
+   "nom": "Bien Jouets",
+   "groupe": "D",
+   "auto": "https://bienjouets.fr",
+   "verif": true
+  },
+  {
+   "nom": "Les Contrées du Jeu",
+   "groupe": "D",
+   "auto": "https://lescontreesdujeu.com",
+   "verif": true
+  },
+  {
+   "nom": "En Jeux Tu Envoila",
+   "groupe": "D",
+   "auto": "https://enjeuxtuenvoila.com",
+   "verif": true
+  },
+  {
+   "nom": "Jeux, Rêves et Jouets",
+   "groupe": "D",
+   "auto": "https://jeuxrevesetjouets.com",
+   "verif": true
+  },
+  {
+   "nom": "PikaPlasma (Angers)",
+   "groupe": "D",
+   "auto": "https://pikaplasma.fr",
+   "verif": true
+  },
+  {
+   "nom": "Guyajeux (Agen)",
+   "groupe": "D",
+   "auto": "https://guyajeux.fr",
+   "verif": true
+  },
+  {
+   "nom": "Goupiya (Antony)",
+   "groupe": "D",
+   "auto": "https://goupiya.com",
+   "verif": true
+  },
+  {
+   "nom": "SOS Console (Anzin)",
+   "groupe": "D",
+   "auto": "https://www.sosconsole59.fr",
+   "verif": true
+  },
+  {
+   "nom": "Au Chat Perché (Auray)",
+   "groupe": "D",
+   "auto": "https://auchatpercheauray.bzh",
+   "verif": true
+  },
+  {
+   "nom": "Domaine des Cartes (Caudry)",
+   "groupe": "D",
+   "auto": "https://www.domainedescartes.fr",
+   "verif": true
+  },
+  {
+   "nom": "Geek Factory (Charleville)",
+   "groupe": "D",
+   "auto": "https://geekfactory.games",
+   "verif": true
+  },
+  {
+   "nom": "Azocard (Clamart)",
+   "groupe": "D",
+   "auto": "https://www.azocard.fr",
+   "verif": true
+  },
+  {
+   "nom": "Temple du Hobby (Clermont)",
+   "groupe": "D",
+   "auto": "https://www.letempleduhobby.com",
+   "verif": true
+  },
+  {
+   "nom": "SkyDreamer (Combs-la-Ville)",
+   "groupe": "D",
+   "auto": "https://skydreamer.fr",
+   "verif": true
+  },
+  {
+   "nom": "World of TCG (Cormeilles)",
+   "groupe": "D",
+   "auto": "https://www.worldoftcg.fr",
+   "verif": true
+  },
+  {
+   "nom": "InvestCollect (Limousin)",
+   "groupe": "D",
+   "auto": "https://investcollect.com",
+   "verif": true
+  },
+  {
+   "nom": "Fuji Store (Lille)",
+   "groupe": "D",
+   "auto": "https://fuji-store.fr",
+   "verif": true
+  },
+  {
+   "nom": "THX Card (Metz)",
+   "groupe": "D",
+   "auto": "https://thxcard.fr",
+   "verif": true
+  },
+  {
+   "nom": "TopoWTCG (Metz)",
+   "groupe": "D",
+   "auto": "https://topowtcg.fr",
+   "verif": true
+  },
+  {
+   "nom": "Plaza TCG (Montévrain)",
+   "groupe": "D",
+   "auto": "https://plazatcg.com",
+   "verif": true
+  },
+  {
+   "nom": "Cartapapa (Montpellier)",
+   "groupe": "D",
+   "auto": "https://cartapapa.fr",
+   "verif": true
+  },
+  {
+   "nom": "Mastodonte (Avignon)",
+   "groupe": "D",
+   "auto": "https://mastodonte.shop",
+   "verif": true
+  },
+  {
+   "nom": "Parkage",
+   "groupe": "D",
+   "auto": "https://www.parkage.com",
+   "verif": true
+  },
+  {
+   "nom": "Ludi'Jeux (Parthenay)",
+   "groupe": "D",
+   "auto": "https://ludijeux.fr",
+   "verif": true
+  },
+  {
+   "nom": "Dragon du Jeu (Saint-Loup)",
+   "groupe": "D",
+   "auto": "https://www.ledragondujeu.fr",
+   "verif": true
+  },
+  {
+   "nom": "ARK-Games",
+   "groupe": "D",
+   "auto": "https://ark-games.fr",
+   "verif": true
+  },
+  {
+   "nom": "Pikpocket TCG (Salindres)",
+   "groupe": "D",
+   "auto": "https://pikpocket-tcg.fr",
+   "verif": true
+  },
+  {
+   "nom": "Masterset (Strasbourg)",
+   "groupe": "D",
+   "auto": "https://masterset.store",
+   "verif": true
+  },
+  {
+   "nom": "El Poketonio (Tarbes)",
+   "groupe": "D",
+   "auto": "https://el-poketonio.sumupstore.com",
+   "verif": true
+  },
+  {
+   "nom": "SoukoGames (Thonon)",
+   "groupe": "D",
+   "auto": "https://www.soukogames.fr",
+   "verif": true
+  },
+  {
+   "nom": "La Diagonale du Fou (Valence)",
+   "groupe": "D",
+   "auto": "https://www.la-diag.com",
+   "verif": true
+  },
+  {
+   "nom": "KmiKstore (Vallauris)",
+   "groupe": "D",
+   "auto": "https://www.kmikstore.fr",
+   "verif": true
+  },
+  {
+   "nom": "Pika Legend (Vaulx-en-Velin)",
+   "groupe": "D",
+   "auto": "https://pikalegend.com",
+   "verif": true
+  },
+  {
+   "nom": "Magic and Fun (Vieille-Brioude)",
+   "groupe": "D",
+   "auto": "https://magicandfun.fr",
+   "verif": true
+  },
+  {
+   "nom": "Repaire de Lexie (Bordeaux)",
+   "groupe": "D",
+   "auto": "https://www.lerepairedelexie.fr",
+   "verif": true
+  },
+  {
+   "nom": "Palette de Jeux (Versailles)",
+   "groupe": "D",
+   "auto": "https://www.lapalettedejeux.fr",
+   "verif": true
+  },
+  {
+   "nom": "Maxxi Games",
+   "groupe": "D",
+   "auto": "https://www.maxxi-games.fr",
+   "verif": true
+  },
+  {
+   "nom": "Ludifolie (Vincennes)",
+   "groupe": "D",
+   "auto": "https://www.ludifolie.com",
+   "verif": true
+  },
+  {
+   "nom": "Nedyu Shop (Paris)",
+   "groupe": "D",
+   "auto": "https://nedyu-shop.fr",
+   "verif": true
+  },
+  {
+   "nom": "Majestik Games (Paris)",
+   "groupe": "D",
+   "auto": "https://www.majestikgames.com",
    "verif": true
   }
  ],
@@ -1238,6 +1846,26 @@
   {
    "nom": "TouteslesBox",
    "url": "https://touteslesbox.fr/feed/"
+  },
+  {
+   "nom": "Pokedrop (tirages)",
+   "url": "https://pokedrop.fr/feed/",
+   "tirages": true
+  },
+  {
+   "nom": "ZRN Collector (tirages)",
+   "url": "https://zrncollector.com/feed/",
+   "tirages": true
+  },
+  {
+   "nom": "Pokecop (tirages)",
+   "url": "https://pokecop.com/feed/",
+   "tirages": true
+  },
+  {
+   "nom": "Journal du Geek (tirages)",
+   "url": "https://www.journaldugeek.com/feed/",
+   "tirages": true
   }
  ],
  "series": {
@@ -1406,5 +2034,17 @@
   "pokeking.store",
   "lecoindutcg.com",
   "attrapezlestous.com"
- ]
+ ],
+ "prioritaires": [
+  "upc",
+  "etb",
+  "bundle",
+  "metamorph"
+ ],
+ "port_estime": {
+  "FR": 5.9,
+  "BE": 9.9,
+  "LU": 9.9,
+  "UE": 14.9
+ }
 }

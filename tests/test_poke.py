@@ -25,7 +25,7 @@ class T(unittest.TestCase):
         self.assertIsNone(poke.lire_fiche("<title>rien</title>", "u")["stock"])
 
     def passage(self, etat, o, b=B):
-        with mock.patch.object(poke, "envoyer", return_value=True) as e:
+        with mock.patch.object(poke, "envoyer", return_value=True) as e, mock.patch.object(poke, "verifier", return_value=True):
             poke.FILE.clear(); poke.traiter(etat, b, [o], "12:00"); poke.vider_file(etat); return e.call_count
 
     def test_alertes(self):
@@ -40,7 +40,7 @@ class T(unittest.TestCase):
 
     def test_echec_envoi_reessaye(self):
         etat, o = {}, poke.lire_fiche(LD % ("InStock", "Test"), "https://t/a")
-        with mock.patch.object(poke, "envoyer", return_value=False): poke.FILE.clear(); poke.traiter(etat, B, [o], "12:00"); poke.vider_file(etat)
+        with mock.patch.object(poke, "envoyer", return_value=False), mock.patch.object(poke, "verifier", return_value=True): poke.FILE.clear(); poke.traiter(etat, B, [o], "12:00"); poke.vider_file(etat)
         self.assertEqual(self.passage(etat, o), 1)
 
     def test_blocage_pause(self):
@@ -106,10 +106,11 @@ class T(unittest.TestCase):
     def test_classement(self):
         f = lambda titre, prix, u: {"titre": titre, "prix": prix, "url": "https://t/" + u, "stock": True, "dispo": "instock", "vendeur": None}
         o = [f("Booster Pokémon Héros Transcendants", 6.99, "b"), f("Pokémon ETB 30 ans", 85, "e2"), f("Pokémon ETB 30 ans", 56, "e1"), f("Pokémon UPC 30 ans", 230, "u"), f("Pokémon ETB 30 ans", 80, "e3")]
-        with mock.patch.object(poke, "envoyer", return_value=True) as e:
+        with mock.patch.object(poke, "envoyer", return_value=True) as e, mock.patch.object(poke, "verifier", return_value=True):
             poke.FILE.clear(); etat = {}; poke.traiter(etat, B, o, "12:00"); poke.vider_file(etat); poke.envoyer_top(etat)
-        self.assertEqual(e.call_count, 2)
-        for appel in e.call_args_list:
+        self.assertEqual(e.call_count, 5)      # 1 UPC + 3 ETB, une alerte chacune, puis /top ; le booster attend le résumé
+        self.assertEqual(list(etat["resume"]), ["https://t/b"]); self.assertIn("t/u", e.call_args_list[0][0][0])
+        for appel in e.call_args_list[-1:]:
             x = appel[0][0]; pos = [x.index(f"https://t/{k}\"") for k in ("u", "e1", "e3", "b")]
             self.assertEqual(pos, sorted(pos)); self.assertNotIn("https://t/e2", x); self.assertIn("+ 1 autres", x)
 
@@ -143,7 +144,7 @@ class T(unittest.TestCase):
         self.assertEqual(j("Display Pokémon Mega Dream ex M2a japonais"), "Japon Mega Dream ex (M2a)")
         for t in ("Display Pokémon Storm Emeralda M6 Coréen", "Booster Pokémon Aura Seeker japonais", "Protection acrylique display Pokémon japonais M7", "Display One Piece OP-18 japonais", "Display Pokémon Aura Seeker"): self.assertIsNone(j(t), t)
         f = {"titre": "Display Pokémon Aura Seeker M7 japonais", "prix": 59.9, "url": "https://t/j", "stock": True, "dispo": "", "vendeur": None}
-        etat = {}; self.assertEqual(self.passage(etat, f), 1); self.assertIn("japonais", etat["offres"]["https://t/j"]["infos"])
+        etat = {}; self.assertEqual(self.passage(etat, f), 0); self.assertIn("https://t/j", etat["resume"]); self.assertEqual(self.passage({}, dict(f, prix=50)), 1); self.assertIn("japonais", etat["offres"]["https://t/j"]["infos"])
         self.assertEqual(self.passage({}, dict(f, prix=75)), 0)
 
     def test_variantes_shopify(self):
@@ -185,5 +186,54 @@ class T(unittest.TestCase):
         etat = {}; poke.FILE.clear(); poke.traiter(etat, b, o, "12:00")
         self.assertEqual(list(etat["offres"]), ["https://v/1"]); x = etat["offres"]["https://v/1"]
         self.assertEqual((x["boutique"], x["type"], x["bon"]), ("Voodoo", "Bundle Foudre Noire", True)); self.assertIn("via RC", x["infos"])
+
+    F = staticmethod(lambda t, p, u, stock=True: {"titre": t, "prix": p, "url": "https://t/" + u, "stock": stock, "dispo": "", "vendeur": None})
+
+    def test_verification_ecarte(self):
+        etat, u = {}, "https://t/u"
+        fiche = lambda dispo, p: poke.lire_fiche(LD.replace("55,99", p) % (dispo, "T"), u)
+        for page, attendu in ((LD % ("OutOfStock", "T"), 0), (LD.replace("55,99", "499") % ("InStock", "T"), 0), (LD.replace("55,99", "275") % ("InStock", "T"), 1)):
+            etat = {}; poke.FILE.clear()
+            with mock.patch.object(poke.Client, "get", return_value=page), mock.patch.object(poke, "envoyer", return_value=True) as e:
+                poke.traiter(etat, B, [self.F("Pokémon UPC 30 ans", 275, "u")], "12:00"); poke.vider_file(etat)
+            self.assertEqual(e.call_count, attendu, page)
+        self.assertIn("revérifiée", e.call_args[0][0]); self.assertIn("280.90 € port compris", e.call_args[0][0])
+        self.assertTrue(all(len(b.get("callback_data", "").encode()) <= 64 for l in e.call_args[1]["clavier"] for b in l))
+
+    def test_baisse(self):
+        etat = {}; self.assertEqual(self.passage(etat, self.F("Pokémon UPC 30 ans", 350, "u")), 1)
+        self.assertEqual(self.passage(etat, self.F("Pokémon UPC 30 ans", 345, "u")), 0)
+        with mock.patch.object(poke, "envoyer", return_value=True) as e, mock.patch.object(poke, "verifier", return_value=True):
+            poke.FILE.clear(); poke.traiter(etat, B, [self.F("Pokémon UPC 30 ans", 300, "u")], "12:00"); poke.vider_file(etat)
+        self.assertIn("350.00 € → ", e.call_args[0][0]); self.assertEqual(self.passage(etat, self.F("Pokémon UPC 30 ans", 300, "u")), 0)
+
+    def test_boutons(self):
+        etat = {}; self.passage(etat, self.F("Pokémon UPC 30 ans", 275, "u")); cle = next(iter(etat["boutons"]))
+        q = lambda a, qui="7": {"id": "1", "from": {"id": int(qui)}, "data": f"{a}:{cle}"}
+        with mock.patch.object(poke, "tg"), mock.patch.object(poke, "envoyer", return_value=True):
+            poke.appui(etat, q("b", "8"), "7"); self.assertNotIn("hotes_refuses", etat)
+            poke.appui(etat, q("a"), "7"); self.assertFalse(poke.prioritaire(etat, etat["offres"]["https://t/u"]))
+            poke.appui(etat, q("b"), "7")
+        self.assertEqual(self.passage(etat, self.F("Pokémon ETB 30 ans", 60, "e")), 0)
+        self.assertIn("🚫", poke.liste_ignores(etat, False)); poke.liste_ignores(etat, True)
+        self.assertEqual(self.passage(etat, self.F("Pokémon ETB 30 ans", 60, "e")), 1)
+
+    def test_voie_rapide(self):
+        import tempfile, json
+        b = {"nom": "Zed", "groupe": "D", "auto": "https://t"}
+        etat = {"sante": {"Zed": {"statut": "ok"}}, "mem": {"Zed": {}}}
+        poke.FILE.clear(); poke.traiter(etat, b, [self.F("Pokémon UPC 30 ans", 275, "u", False), self.F("Pokémon Poster 30 ans", 28, "p", False)], "12:00")
+        with mock.patch.dict(poke.CFG, boutiques=[b]), tempfile.TemporaryDirectory() as d:
+            self.assertEqual([x[1] for x in poke.chaudes(etat)], ["https://t/u"])
+            json.dump(etat, open(d + "/etat.json", "w"))
+            with mock.patch.object(poke, "commandes"), mock.patch.object(poke, "envoyer", return_value=True) as e, mock.patch.object(poke.Client, "get", return_value=LD.replace("55,99", "275") % ("InStock", "T")): poke.rapide(d); poke.rapide(d)
+            self.assertEqual(e.call_count, 1); self.assertEqual(json.load(open(d + "/etat.json"))["rapide"]["retours"], 1)
+            etat["mem"]["Zed"]["bloque_le"] = time.time(); self.assertEqual(poke.chaudes(etat), [])
+
+    def test_tirage(self):
+        x = '<rss><channel><item><title>%s</title><link>https://d/%d</link><pubDate>' + poke.email.utils.formatdate() + '</pubDate></item></channel></rss>'
+        for i, (titre, n) in enumerate({"Pokémon 30 ans : tirage au sort UPC à la Fnac": 1, "Pokémon : nouveau stock de peluches": 0, "Loterie nationale": 0}.items()):
+            with mock.patch.object(poke.Client, "get", return_value=x % (titre, i)), mock.patch.object(poke, "envoyer", return_value=True) as e: poke.rumeurs({}, {"nom": "T", "url": "u", "tirages": True}, "12:00")
+            self.assertEqual(e.call_count, n, titre)
 
 if __name__ == "__main__": unittest.main()

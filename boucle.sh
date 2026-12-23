@@ -14,7 +14,11 @@ while :; do
     && git -c user.name=poke-watcher -c user.email=poke-watcher@users.noreply.github.com commit -qm "Rapport" \
     && git push -qf "$depot" etat ) || echo "rapport non enregistré"
   [ "$prive" = "false" ] || { echo "dépôt privé : un seul tour"; exit 0; }
-  h=$(date +%-H); pas=300; { [ "$h" -ge 23 ] || [ "$h" -lt 7 ]; } && pas=900
+  h=$(date +%-H); pas=300; rapide=110; { [ "$h" -ge 1 ] && [ "$h" -lt 7 ]; } && { pas=900; rapide=240; }
+  # Voie rapide entre deux passages complets : fiches les plus attendues et réponses aux commandes.
+  while [ $(( debut + pas - $(date +%s) )) -gt $(( rapide + 20 )) ]; do
+    sleep "$rapide"; timeout 100 python3 poke.py /tmp/etat rapide || echo "voie rapide en échec"
+  done
   attente=$(( debut + pas - $(date +%s) )); [ "$attente" -gt 0 ] && sleep "$attente"
   [ "$(date +%s)" -ge "$fin" ] && break
   neuf=$(git ls-remote "$depot" refs/heads/main | cut -f1)

@@ -25,3 +25,12 @@
 - Displays japonais : bloc `japon` de config.json, repères de marché relevés le 23/12, `/seuil japon 10`
 - « abîmé » n'est plus exclu : ces offres sont signalées. Commandes /abimes, /presque, /tout <mot>
 - `hotes_ecartes` : boutiques à risque, jamais alertées. DexCompare et Cardmarket non lus
+## 23/12 : tri, vitesse et 90 boutiques de plus (230 au total)
+- Alertes sonnantes : `prioritaires` de config.json (UPC, ETB, bundle, Métamorph), Foudre Noire (hors coffret/booster), ou prix sous 85 % de la référence. Une alerte par offre, fiche revérifiée juste avant. Le reste : résumé silencieux vers 19 h
+- Voie rapide (`poke.py <dossier> rapide`, lancée par boucle.sh) : toutes les 2 min (4 min de 1 h à 7 h), relit au plus 20 fiches prioritaires en rupture dont le dernier prix est sous le seuil, une par boutique ; boutique bloquée depuis moins de 24 h = laissée tranquille. Répond aussi aux commandes
+- Port : `port` [frais, seuil de gratuité] si connu, sinon `port_estime` par pays. Le classement utilise le total, le seuil reste sur le prix du produit
+- Boutons Ignorer / Boutique / Acheté ; /ignores (effacer)
+- Baisse d'au moins 7 % : nouvelle alerte. Tirages au sort : flux RSS
+- Petites boutiques sans produit recherché : relues toutes les 50 min au lieu de 14
+- `avis` : note relevée le 23/12 sur packprijzen.com ; `verif` : avis non contrôlés
+- Smyths Irlande : UPC à 199,99 € mais pas de livraison en France connue
