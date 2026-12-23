@@ -48,3 +48,8 @@
 - DestockTCG laisse un bouton d'achat masqué (`d-none`) dans ses fiches en rupture : les éléments masqués sont ignorés.
 - Philibert : la fiche reçue par le bot montre un bouton actif même quand le navigateur dit indisponible ; note ajoutée. Ses UPC descellées ne sont plus en vente.
 - games-zone.store : arnaque signalée. Oupi : prix hors taxe selon le pays, non ajouté.
+
+## 23/12, 12h30 : recherche Europe
+- Prix en forte baisse : tendance Cardmarket Noctali 571 € (11/10) -> 330-350 € ; TCGRadar : 22 boutiques en stock, plus bas 300 € (Hongrie).
+- DreamLand (BE) : UPC 299,99 €, livraison BE/NL seulement, demandes fermées. Media Expert (PL) : 1 099,99 zł, retrait magasin.
+- Cardmarket refuse le navigateur cloud ; ne pas contourner. Écartés : cardnexus.store, zypheratcg.com, pokekhlass.com, pokestore-france.com.
