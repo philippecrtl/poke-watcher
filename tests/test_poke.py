@@ -160,7 +160,7 @@ class T(unittest.TestCase):
 
     def test_woo_autre_jeu(self):
         p = lambda n, c: {"name": n, "permalink": "https://w/p", "is_in_stock": True, "prices": {"price": "3200"}, "categories": [{"name": c}]}
-        with mock.patch.object(poke.Client, "get", return_value=poke.json.dumps([p("TES Bundle 30ème Anniversaire", "Jeux"), p("Bundle 30ème Anniversaire", "Pokémon")])): self.assertEqual(len(poke.api_woo(poke.Client({}), "https://w")), 4)
+        with mock.patch.object(poke.Client, "get", return_value=poke.json.dumps([p("TES Bundle 30ème Anniversaire", "Jeux"), p("Bundle 30ème Anniversaire", "Pokémon")])): self.assertEqual(len(poke.api_woo(poke.Client({}), "https://w")), 5)
 
     def test_faux_positifs(self):
         etat, f = {}, lambda t, p, u: {"titre": t, "prix": p, "url": "https://t/" + u, "stock": True, "dispo": "", "vendeur": None}
@@ -301,5 +301,55 @@ class Boutons(unittest.TestCase):
         self.assertFalse(poke.bouton_actif('<a class="btn btn-add-to-cart" data-pid="184744" aria-disabled="true">', motif, n))
         self.assertFalse(poke.bouton_actif('<a class="btn disabled btn-add-to-cart" data-pid="184744">', motif, n))
 
+
+class Recherche(unittest.TestCase):
+    def test_plan_du_site(self):
+        pages = {"https://x/sm.xml": "<sitemapindex><loc>https://x/blog.xml</loc><loc>https://x/product.xml</loc></sitemapindex>",
+                 "https://x/product.xml": "<urlset><loc>https://x/p/pokemon-30-ans-upc-noctali</loc><loc>https://x/p/magic-booster</loc><loc><![CDATA[https://x/p/coffret-ultra-premium-mentali-30-ans]]></loc></urlset>"}
+        lus = []
+        def http(u, **k):
+            lus.append(u)
+            return "User-agent: *\nSitemap: https://x/sm.xml" if u.endswith("robots.txt") else pages[u]
+        mem = {}
+        with mock.patch.object(poke, "http", side_effect=http), mock.patch.object(poke, "PAUSE", 0): poke.plan_du_site(poke.Client(mem), {"auto": "https://x"}, mem)
+        self.assertEqual(mem["fiches"], ["https://x/p/pokemon-30-ans-upc-noctali", "https://x/p/coffret-ultra-premium-mentali-30-ans"])
+        self.assertEqual(mem["plan_upc"], 2); self.assertNotIn("https://x/blog.xml", lus)
+
+    def test_woo_lent(self):
+        un = '[{"name": "Pokémon UPC Noctali 30 ans", "permalink": "https://w/a", "is_in_stock": false, "prices": {"price": "25990"}}]'
+        with mock.patch.object(poke.Client, "get", side_effect=[un, TimeoutError("x")]): self.assertEqual(poke.api_woo(poke.Client({}), "https://w")[0]["prix"], 259.9)
+        with mock.patch.object(poke.Client, "get", side_effect=TimeoutError("x")), self.assertRaises(TimeoutError): poke.api_woo(poke.Client({}), "https://w")
+
+    def test_retrait(self):
+        page = (LD % ("InStock", "T")) + "<h1>UPC</h1><h3>Pas de livraison pour cet article. Click & collect uniquement.</h3>"
+        self.assertTrue(poke.lire_fiche(page, "u")["retrait"])
+        etat = {}
+        with mock.patch.object(poke, "envoyer") as e: poke.FILE.clear(); poke.traiter(etat, B, [poke.lire_fiche(page, "https://t/a")], "x"); poke.vider_file(etat); e.assert_not_called()
+        self.assertTrue(etat["offres"]["https://t/a"]["ecarte"])
+        self.assertNotIn("retrait", poke.lire_fiche((LD % ("InStock", "T")) + "<h1>UPC</h1>Livraison offerte ou retrait en boutique", "u"))
+
+    def test_texte(self):
+        o = poke.lire_texte("<h1>Pokémon UPC Umbreon</h1><b>379.00 €</b><strong>In stock</strong> ... sold out", "u")
+        self.assertEqual((o["prix"], o["stock"]), (379.0, True))
+        self.assertIs(poke.lire_texte("<h1>x</h1>349,00 € Rupture de stock <a>Ajouter au panier</a>", "u")["stock"], False)
+        self.assertIsNone(poke.lire_texte("<h1>x</h1>bonjour", "u"))
+
+    def test_contact(self):
+        o = lambda px, stock, **k: {"type": "UPC 30 ans", "titre": "UPC Noctali 30 ans", "via": k.pop("via", "VCollect"), "prix": px, "stock": stock, "t": time.time(), **k}
+        etat = {"offres": {"https://vcollect.fr/a": o(259.9, False), "https://tcgo.fr/b": o(229.9, False, via="TCGO"), "https://c.fr/c": o(500, False, via="Hikaru"), "https://chococards.be/d": o(299.99, True, via="Chococards", ecarte=True), "https://nexthobby.fr/e": o(324.9, True, via="Next Hobby")}}
+        self.assertEqual(list(poke.a_contacter(etat)), ["TCGO", "VCollect", "Chococards"])
+        self.assertEqual(poke.a_contacter(etat, "mentali"), {})
+        with mock.patch.object(poke, "envoyer") as e: poke.envoyer_contacts(etat)
+        self.assertIn("instagram.com/tcgo.fr/", e.call_args[0][0]); self.assertLess(len(e.call_args[0][0]), 4096)
+
+    def test_boutique_cle_illisible(self):
+        etat = {"offres": {"https://nexthobby.fr/e": {"type": "UPC 30 ans", "titre": "UPC", "boutique": "Next Hobby", "via": "Next Hobby", "prix": 324.9, "stock": True, "vu": "23/12 09:39:35", "t": time.time() - 9000}}}
+        with mock.patch.object(poke, "envoyer") as e: poke.envoyer_upc(etat)
+        self.assertIn("À vérifier toi-même", e.call_args[0][0])
+
+    def test_insta(self):
+        mem = {"robots": {"https://x": {"t": time.time(), "regles": [], "plans": []}}}
+        with mock.patch.object(poke, "http", return_value='<a href="https://www.instagram.com/shopify/"><a href="https://www.instagram.com/ma.boutique/?hl=fr">'), mock.patch.object(poke, "PAUSE", 0): poke.Client(mem).get("https://x/a")
+        self.assertEqual(mem["insta"], "ma.boutique")
 
 if __name__ == "__main__": unittest.main()

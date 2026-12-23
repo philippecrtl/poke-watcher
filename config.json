@@ -495,7 +495,9 @@
    "woo": "https://www.yokaifusion.fr",
    "listes": [
     "https://www.yokaifusion.fr/index.php/categorie-produit/tcg-pokemon-30-ans/"
-   ]
+   ],
+   "insta": "yokai.fusion",
+   "tel": "04 22 56 00 54"
   },
   {
    "nom": "Lorenzone",
@@ -554,7 +556,10 @@
   {
    "nom": "Fairplay",
    "groupe": "D",
-   "auto": "https://www.fairplay-jeux.com"
+   "auto": "https://www.fairplay-jeux.com",
+   "fiches": [
+    "https://www.fairplay-jeux.com/fr/cartes-a-collectionner/15151-pokemon-30e-anniversaire-coffret-ultra-premium-upc-mentali-30-boosters-196214155336.html"
+   ]
   },
   {
    "nom": "Snooop",
@@ -585,7 +590,7 @@
    "nom": "GoRetroGaming",
    "groupe": "D",
    "auto": "https://www.goretrogaming.com",
-   "cle": true
+   "retrait": true
   },
   {
    "nom": "Loufoque",
@@ -595,7 +600,8 @@
   {
    "nom": "Hikaru",
    "groupe": "D",
-   "auto": "https://hikarudistribution.com"
+   "auto": "https://hikarudistribution.com",
+   "insta": "import_pokepoke"
   },
   {
    "nom": "TCG Sphère",
@@ -657,11 +663,6 @@
    "nom": "Kantokorner",
    "groupe": "D",
    "auto": "https://kantokorner.fr"
-  },
-  {
-   "nom": "Hobby House",
-   "groupe": "D",
-   "auto": "https://hobbyhouse.fr"
   },
   {
    "nom": "Esprit Pop Shop",
@@ -792,7 +793,9 @@
   {
    "nom": "VCollect",
    "groupe": "D",
-   "auto": "https://vcollect.fr"
+   "auto": "https://vcollect.fr",
+   "insta": "vcollect14",
+   "tel": "07 68 46 51 88"
   },
   {
    "nom": "HamaCards",
@@ -862,7 +865,8 @@
    "auto": "https://chococards.be",
    "pays": "BE",
    "magasin_30ans": true,
-   "livre_fr": true
+   "livre_fr": true,
+   "insta": "chococards.be"
   },
   {
    "nom": "Le Réservoir",
@@ -941,7 +945,8 @@
    "nom": "Psydeck",
    "groupe": "D",
    "auto": "https://psydeck.com",
-   "pays": "PT"
+   "pays": "PT",
+   "livre_fr": true
   },
   {
    "nom": "Card Horizon",
@@ -1010,7 +1015,8 @@
    "port": [
     5.9,
     100
-   ]
+   ],
+   "insta": "tcgo.fr"
   },
   {
    "nom": "KZ Collective",
@@ -1309,7 +1315,7 @@
    "auto": "https://maximus.be",
    "pays": "BE",
    "avis": "4,3/5 (38)",
-   "note": "UPC livrée début janvier"
+   "note": "UPC livrée début janvier, conditions : envoi BE/NL seulement"
   },
   {
    "nom": "side7",
@@ -1442,7 +1448,8 @@
    "groupe": "D",
    "auto": "https://fantasyworld.be",
    "pays": "BE",
-   "avis": "4,9/5 Google (38)"
+   "avis": "4,9/5 Google (38)",
+   "insta": "fantasyworld_be"
   },
   {
    "nom": "Speelkaartenwinkel",
@@ -1470,7 +1477,12 @@
    "groupe": "D",
    "auto": "https://rarecards.nl",
    "pays": "NL",
-   "avis": "4,7/5 (177)"
+   "avis": "9,6/10 (467)",
+   "livre_fr": true,
+   "port": [
+    9.95,
+    300
+   ]
   },
   {
    "nom": "Spellenrijk",
@@ -1875,7 +1887,9 @@
     5.9,
     99
    ],
-   "note": "petite boutique récente, 1 avis Google"
+   "note": "petite boutique récente, 1 avis Google",
+   "insta": "mint2playtcg",
+   "tel": "06 51 00 99 21"
   },
   {
    "groupe": "D",
@@ -1890,7 +1904,8 @@
    "nom": "Card Game World",
    "pays": "BE",
    "fiches": [
-    "https://cardgameworld.be/en/home/3169-pokemon-30th-celebration-espeon-ex-ultra-premium-collection-eng-0196214155329.html"
+    "https://cardgameworld.be/en/home/3169-pokemon-30th-celebration-espeon-ex-ultra-premium-collection-eng-0196214155329.html",
+    "https://cardgameworld.be/en/home/3170-pokemon-30th-celebration-umbreon-ex-ultra-premium-collection-eng-0196214158696.html"
    ],
    "verif": true
   },
@@ -1926,6 +1941,84 @@
     5.9,
     60
    ]
+  },
+  {
+   "groupe": "D",
+   "nom": "Givet Jouer (Ardennes)",
+   "auto": "https://www.givet-jouer.com",
+   "insta": "givetjouer",
+   "tel": "03 92 14 63 93",
+   "cle": true,
+   "listes": [
+    "https://www.givet-jouer.com/shop?search=ultra+premium",
+    "https://www.givet-jouer.com/shop?search=pokemon+30"
+   ],
+   "texte": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Shop T Jeux (Bordeaux)",
+   "auto": "https://shoptjeux.com",
+   "insta": "shop_t_jeux",
+   "cle": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Sekai-Origin",
+   "auto": "https://sekaiorigin.com",
+   "insta": "sekai_origin",
+   "verif": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Les 7 Royaumes",
+   "auto": "https://les7royaumes.com",
+   "verif": true,
+   "fiches": [
+    "https://les7royaumes.com/pokemon/43007-pokemon-30eme-anniversaire-coffret-ultra-premium-noctali-196214155398.html"
+   ]
+  },
+  {
+   "groupe": "D",
+   "nom": "Planet Fantasy",
+   "auto": "https://www.planetfantasy.be",
+   "pays": "BE",
+   "avis": "4,9/5 Google (1 000+)",
+   "fiches": [
+    "https://www.planetfantasy.be/en_GB/shop/pokemon-30th-celebration-umbreon-ultra-premium-collection-58961"
+   ],
+   "texte": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Pixelheart",
+   "auto": "https://www.pixelheart.eu",
+   "verif": true
+  },
+  {
+   "groupe": "D",
+   "nom": "PlayShop",
+   "auto": "https://playshop.fr",
+   "verif": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Fantasiapelit",
+   "pays": "FI",
+   "livre_fr": true,
+   "note": "port élevé",
+   "fiches": [
+    "https://www.fantasiapelit.com/index.php?etsittava=_250124&kat=single&main=ai&mista=indeksi",
+    "https://www.fantasiapelit.com/index.php?etsittava=_250123&kat=single&main=ai&mista=indeksi"
+   ],
+   "texte": true
+  },
+  {
+   "groupe": "D",
+   "nom": "Poromagia",
+   "auto": "https://poromagia.com",
+   "pays": "FI",
+   "verif": true
   }
  ],
  "rumeurs": [
@@ -2140,7 +2233,8 @@
   "cardnexus.store",
   "zypheratcg.com",
   "pokekhlass.com",
-  "pokestore-france.com"
+  "pokestore-france.com",
+  "hobbyhouse.fr"
  ],
  "prioritaires": [
   "upc",

@@ -53,3 +53,12 @@
 - Prix en forte baisse : tendance Cardmarket Noctali 571 € (11/10) -> 330-350 € ; TCGRadar : 22 boutiques en stock, plus bas 300 € (Hongrie).
 - DreamLand (BE) : UPC 299,99 €, livraison BE/NL seulement, demandes fermées. Media Expert (PL) : 1 099,99 zł, retrait magasin.
 - Cardmarket refuse le navigateur cloud ; ne pas contourner. Écartés : cardnexus.store, zypheratcg.com, pokekhlass.com, pokestore-france.com.
+
+## 23/12, 13h30 : fiches introuvables et boutiques à contacter
+- `plan_du_site` : pour les boutiques sans catalogue lisible, fiches retrouvées dans le sitemap déclaré par robots.txt, deux fois par jour. Résultat dans RAPPORT.md.
+- WooCommerce : recherche « ultra premium » d'abord, les autres en rotation ; un site lent garde ce qui a été lu.
+- `/contact` : UPC en rupture (ou en magasin seulement) à 360 € max, avec Insta (config `insta`, sinon trouvé sur les pages), téléphone et message à copier. Le bot n'écrit jamais lui-même.
+- `retrait` (config ou texte de la fiche : click & collect uniquement) : plus d'alerte. GoRetroGaming et Fairplay concernés.
+- `texte` : fiche lue en texte quand elle n'a pas de données structurées (Planet Fantasy, Givet Jouer, Fantasiapelit).
+- `/upc` signale les boutiques clés que le bot ne peut plus relire (Next Hobby). Site qui refuse 4 fois de suite : pause triplée.
+- Hobby House retirée (liquidation judiciaire). RareCards : 9,95 € vers la France, gratuit dès 300 €. Maximus : conditions BE/NL seulement.
