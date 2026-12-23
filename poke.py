@@ -634,6 +634,13 @@ def upc_en_stock(etat):
     """UPC 30 ans achetables maintenant, de la moins chère à la plus chère, port compris."""
     l = [(u, s) for u, s in etat.get("offres", {}).items() if s.get("type") == "UPC 30 ans" and s.get("stock") and s.get("total") and not s.get("ecarte")
          and time.time() - s.get("t", 0) < FRAICHEUR and time.time() - s.get("dementi", 0) > DEMENTI and hote(u) not in etat.get("hotes_refuses", {}) and u not in etat.get("ignores", {})]
+    for u, s in l:      # fiches lues avant un changement de réglage : port, version et langue recalculés
+        b = next((x for x in CFG["boutiques"] if x["nom"] == s.get("via")), None)
+        if b and b.get("port"):
+            frais, s["port_sur"] = port(b, s["prix"]); s["total"] = round(s["prix"] + frais, 2)
+        s["version"] = s.get("version") or version(s["titre"] + " " + norm(u))
+        s["langue"] = s.get("langue") or ("anglais" if "anglais" in s.get("infos", "") else "")
+        if b and b.get("livre_fr"): s["infos"] = s.get("infos", "").replace("livraison France à confirmer", "livre en France")
     return sorted(l, key=lambda x: x[1]["total"])
 
 
@@ -659,7 +666,7 @@ def envoyer_upc(etat, filtre=""):
     suivies = sum(s.get("type") == "UPC 30 ans" and time.time() - s.get("t", 0) < FRAICHEUR for s in etat.get("offres", {}).values())
     if not l: return envoyer(f"Aucune UPC 30 ans en stock{' pour « ' + html.escape(filtre) + ' »' if filtre else ''}. Je surveille {suivies} fiches.")
     lignes = [f"{i}. {'🟢' if s['bon'] else '⚪'} <b>{'' if s.get('port_sur') else '≈ '}{s['total']:.0f} €</b> · <a href=\"{html.escape(u)}\">{s.get('version') or 'UPC'} {s.get('langue', '')}</a> · {html.escape(s['boutique'])}"
-              + (" · 📦 abîmée" if s.get("abime") else "") + (" · avis à vérifier" if "vérifier" in s["infos"] else "") + (" · livraison France ?" if "à confirmer" in s["infos"] else "") for i, (u, s) in enumerate(l[:25], 1)]
+              + (" · 📦 abîmée" if s.get("abime") else "") + (" · avis à vérifier" if "vérifier" in s["infos"] else "") + (" · livraison France ?" if "à confirmer" in s["infos"] else "") + (" · livrée début janvier" if "début janvier" in s["infos"] else " · précommande" if "précommande" in s["infos"] else "") for i, (u, s) in enumerate(l[:25], 1)]
     return envoyer(f"👑 <b>UPC 30 ans en stock ({len(l)})</b>\nPort compris, la moins chère en haut. Prix magasin : 229,99 €\n🟢 sous ton seuil · ⚪ au-dessus\n\n" + "\n".join(lignes)
                    + f"\n\nJe surveille {suivies} fiches UPC. Exemples : /upc noctali, /upc français")
 
