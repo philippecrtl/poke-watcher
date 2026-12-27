@@ -302,6 +302,30 @@ class Boutons(unittest.TestCase):
         self.assertFalse(poke.bouton_actif('<a class="btn disabled btn-add-to-cart" data-pid="184744">', motif, n))
 
 
+class Shopify(unittest.TestCase):
+    def tearDown(self): poke.Frein.refus, poke.Frein.coupe = 0, False
+
+    def test_coupe_circuit(self):
+        cl, n = poke.Client({"plateforme": "shopify", "robots": {"https://s": {"t": poke.time.time(), "regles": [], "plans": []}}}), []
+        def http(*a, **k): n.append(1); raise poke.Bloque("HTTP 429", 1200)
+        with mock.patch.object(poke, "http", http), mock.patch.object(poke, "PAUSE", 0):
+            for _ in range(6):
+                with self.assertRaises(poke.Bloque): cl.get("https://s/products.json")
+        self.assertEqual(len(n), 3)      # les suivantes ne sont pas contactées
+        e = {}; poke.bilan_shopify(e, True); self.assertEqual(e["shopify"]["pause"], 1800)
+        poke.bilan_shopify(e, True); self.assertEqual(e["shopify"]["pause"], 3600)
+        poke.Frein.coupe = False; poke.bilan_shopify(e, True); self.assertEqual(e["shopify"]["pause"], 0)
+
+    def test_rien_de_nouveau(self):
+        e = {"sante": {"a": {"statut": "ok"}, "b": {"statut": "bloquée"}}}
+        class D(poke.dt.datetime):
+            @classmethod
+            def now(cls, tz=None): return cls(2026, 12, 27, 19, 5, tzinfo=tz)
+        with mock.patch.object(poke.dt, "datetime", D), mock.patch.object(poke, "envoyer", return_value=True) as v:
+            poke.resume_du_jour(e); poke.resume_du_jour(e)
+        self.assertEqual(v.call_count, 1); self.assertIn("1 sur 2", v.call_args[0][0])
+
+
 class Recherche(unittest.TestCase):
     def test_plan_du_site(self):
         pages = {"https://x/sm.xml": "<sitemapindex><loc>https://x/blog.xml</loc><loc>https://x/product.xml</loc></sitemapindex>",

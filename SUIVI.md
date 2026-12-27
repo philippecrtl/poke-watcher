@@ -68,3 +68,5 @@
 23/12, 14h30 : Mint2Play a répondu (jamais reçu d'UPC) : sortie de /contact (réglage « contacte »), fiches toujours surveillées.
 
 23/12, 20h30 : +Pikoba (NL, UPC en précommande), Next Hobby n'a plus que Mentali.
+
+27/12, 17h15 : Shopify limitait le bot depuis 15h20 (85 boutiques en 429). Lectures deux fois moins nombreuses, coupe-circuit commun (Frein) après 3 refus, pause de 30 min à 4 h. Message silencieux vers 19 h même sans nouveauté.

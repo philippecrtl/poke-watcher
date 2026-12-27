@@ -123,7 +123,24 @@ def regles_robots(txt):
     return groupes.get("poke-watcher", groupes.get("*", []))[:400]
 
 
-SHOPIFY, SHOPIFY_PAR_TOUR, ECART_SHOPIFY = threading.Lock(), 22, 0.7
+SHOPIFY, SHOPIFY_PAR_TOUR, ECART_SHOPIFY = threading.Lock(), 10, 2
+
+
+class Frein:
+    """Limite Shopify commune à toutes les boutiques : après 3 refus 429 dans un même tour, on n'en contacte plus aucune, et la pause double à chaque rechute (30 min à 4 h)."""
+    refus, coupe = 0, False
+
+    @classmethod
+    def noter(cls):
+        cls.refus += 1
+        if cls.refus >= 3: cls.coupe = True
+
+
+def bilan_shopify(etat, lues):
+    p = etat.setdefault("shopify", {})
+    if Frein.coupe:
+        p["pause"] = min(14400, max(1800, 2 * p.get("pause", 0))); p["reprise"] = time.time() + p["pause"]
+    elif lues: p["pause"] = 0
 
 
 PAS_UN_COMPTE = {"shopify", "explore", "accounts", "reel", "reels", "stories", "sharer", "prestashop", "instagram", "embed.js", "www", "p", "tv"}
@@ -157,10 +174,14 @@ class Client:
         if not self.robots(url): raise Interdit("robots.txt")
         if re.search(r"/(products|collections)\.json", url):   # limite commune à toutes les boutiques Shopify
             t = time.time()
-            with SHOPIFY: time.sleep(ECART_SHOPIFY)
+            with SHOPIFY: time.sleep(0 if Frein.coupe else ECART_SHOPIFY)
             self.debut += time.time() - t
+            if Frein.coupe: raise Bloque("limite Shopify", 1200)
         time.sleep(PAUSE)
-        page = http(url, timeout=max(3, min(10, self.reste())))
+        try: page = http(url, timeout=max(3, min(10, self.reste())))
+        except Bloque as e:
+            if "429" in str(e.args[0]) and self.mem.get("plateforme") == "shopify": Frein.noter()
+            raise
         if "insta" not in self.mem:
             nom = next((n for n in re.findall(r"instagram\.com/([A-Za-z0-9_.]{3,30})/?[\"'?]", page) if n.lower() not in PAS_UN_COMPTE), None)
             if nom: self.mem["insta"] = nom
@@ -858,7 +879,11 @@ def resume_du_jour(etat):
     m = dt.datetime.now(PARIS)
     if m.hour < 19 or etat.get("resume_jour") == m.strftime("%Y%m%d") or etat.get("pause"): return
     choix = [(u, etat["offres"][u]) for u in etat.get("resume", {}) if etat["offres"].get(u, {}).get("bon") and etat["offres"][u].get("stock")]
-    if not choix or classement(choix, "📬 <b>Résumé du jour</b> : les autres bonnes offres", silence=True): etat["resume_jour"], etat["resume"] = m.strftime("%Y%m%d"), {}
+    if not choix:      # rien de neuf : le dire, pour que le silence ne ressemble pas à une panne
+        ok, l = sum(x.get("statut") == "ok" for x in etat.get("sante", {}).values()), upc_en_stock(etat)[:3]
+        if envoyer(f"📭 <b>Rien de nouveau aujourd'hui</b>\nBoutiques lues : {ok} sur {len(etat.get('sante', {}))}" + ("\n\nUPC les moins chères :\n" + "\n".join(f"• <b>{x['prix']:.2f} €</b> {x.get('version') or ''} · <a href=\"{html.escape(u)}\">{html.escape(x['boutique'])}</a>" for u, x in l) if l else ""), silence=True): etat["resume_jour"], etat["resume"] = m.strftime("%Y%m%d"), {}
+        return
+    if classement(choix, "📬 <b>Résumé du jour</b> : les autres bonnes offres", silence=True): etat["resume_jour"], etat["resume"] = m.strftime("%Y%m%d"), {}
 
 
 def en_cours(etat):
@@ -1118,7 +1143,8 @@ def main(dossier):
     # Shopify bloque les lectures en rafale : quelques boutiques par tour, les plus anciennes d'abord.
     shop = [b for b in CFG["boutiques"] if b.get("auto") and mems.get(b["nom"], {}).get("plateforme") == "shopify" and mems[b["nom"]].get("reprise", 0) < time.time() and a_lire(b, mems[b["nom"]])]
     shop.sort(key=lambda b: mems[b["nom"]].get("visite", 0))
-    plus_tard = {b["nom"] for b in shop[SHOPIFY_PAR_TOUR:]}
+    en_pause = etat.get("shopify", {}).get("reprise", 0) > time.time()
+    plus_tard = {b["nom"] for b in shop[0 if en_pause else SHOPIFY_PAR_TOUR:]}
     with cf.ThreadPoolExecutor(30) as ex:
         taches = {ex.submit(visiter, b, mems.setdefault(b["nom"], {})): b for b in CFG["boutiques"] if b["nom"] not in plus_tard}
         for t in cf.as_completed(taches):
@@ -1134,6 +1160,7 @@ def main(dossier):
             sante(etat, b["nom"], statut, detail, maintenant)
             print(f"{b['nom']:16} {statut:10} {len(offres)} offre(s) {detail}")
     etat["passage"] = dt.datetime.now(PARIS).strftime("%d/%m/%Y %H:%M")
+    bilan_shopify(etat, bool(shop) and not en_pause)
     repondre(etat)
     vider_file(etat)
     resume_du_jour(etat)
